@@ -265,6 +265,24 @@ color: #1f5fa8; /* しずくの問いは青 */
   color: #1f5fa8;  /* 読むときの見出しは青 */
 }
 
+#reply-area {
+  display: none;                     /* しずくが問いかけるまで、かくしておく */
+}
+.talk-shizuku {                      /* しずくの吹き出し：青 */
+  background: #eef4fb;
+  border-left: 4px solid #1f5fa8;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin: 8px 0;
+}
+.talk-me {                           /* わたしの吹き出し：からし色 */
+  background: #fffbe6;
+  border-right: 4px solid #d4a017;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin: 8px 0 8px 40px;            /* 左をあけて、しずくと見分けやすく */
+}
+
   @media print {
     .no-print {
       display: none !important;

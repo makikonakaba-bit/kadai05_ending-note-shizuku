@@ -46,12 +46,35 @@
  
  <!-- 分野のボタン：data-cat に、出したいかたまりの名前を書いておく -->
   <div class="cat-buttons">
+    <button class="cat-btn" data-cat="story">人生の物語</button>
     <button class="cat-btn" data-cat="values">大切にしたいこと</button>
     <button class="cat-btn" data-cat="medical">医療・介護</button>
     <button class="cat-btn" data-cat="money">お金・財産</button>
     <button class="cat-btn" data-cat="funeral">葬儀・お墓</button>
     <button class="cat-btn" data-cat="message">大切な人へ</button>
   </div>
+
+  <!--⓪ 人生の物語 （しずくに聴いてもらう）-->
+  <div class="cat" id="cat-story">
+    <label for="story-a1">いちばん自分らしかったと感じるのは、いつ頃ですか？</label>
+    <textarea id="story-a1"></textarea>
+    <button class="mic" data-target="story-a1">🎤 話して入れる</button>
+    <label for="story-a2" class="shizuku-q">💧 いちばんいきいきしていたと感じるのは、いつ頃ですか？</label>
+    <textarea id="story-a2"></textarea>
+    <button class="mic" data-target="story-a2">🎤 話して入れる</button>
+
+    <div><button id="listen">💧 しずくに聴いてもらう</button></div>
+  
+  <!-- しずくの答え（はじめはかくしておく）-->
+ <div id="story-result">
+  <label for="story-text">しずくがまとめた物語</label>
+  <textarea id="story-text"></textarea>
+  <label>大切にしているのかもしれないこと</label>
+  <div id="story-values"></div>
+  <p class="reading-note" id="reading-count"></p>
+  </div>
+</div>  
+
 
   <!-- ① 大切にしたいこと -->
   <div class="cat" id="cat-values">
@@ -284,7 +307,7 @@
     from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
   import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
     from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-  import { firebaseConfig } from "./config.js";
+  import { firebaseConfig, claudeKey } from "./config.js";   // Claude のキーも config.js から
 
  
 
@@ -409,7 +432,7 @@
 
        $("#note-area").show();
     $("#show-area").show();
-    showCat("values");     // 部屋に入ったら、まず「大切にしたいこと」を開いておく
+    showCat("story");     // 部屋に入ったら、まず「人生の物語」を開いておく
 
     onValue(dbRef, function (data) {
       const note = data.val();

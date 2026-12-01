@@ -246,6 +246,25 @@
     margin: 8px 0 0;
   }
   
+/* ===== しずくのところ（kadai05) ===== */
+.shizuku-q {
+color: #1f5fa8; /* しずくの問いは青 */
+}
+#story-result {
+  display: none;    /* しずくが答えるまで、かくしておく */
+}
+.value{
+  display: inline-block;  
+  background: #fffbe6;
+  border: 2px solid #d4a017;  /* からし色の縁 */
+  border-radius: 999px;
+  padding: 0 12px;
+  margin: 4px 6px 4px 0;
+}
+.reading-note {
+  color: #1f5fa8;  /* 読むときの見出しは青 */
+}
+
   @media print {
     .no-print {
       display: none !important;

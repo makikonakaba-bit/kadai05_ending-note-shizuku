@@ -576,6 +576,84 @@
     }
   });
 
+//===== しずくの準備　=====
+const model = "claude-haiku-5-5";
+const claudeUrl =  "https://api.anthropic.com/v1/messages"; 
+ 
+const shizukuRole =
+"あなたは「しずく」というやさしい聴き手です。"  +
+"ある人が、「いちばん自分らしかったと感じるのは、いつ頃ですか？」と「いちばんいきいきしていたと感じるのは、いつ頃ですか？」という二つの質問に答えました。" +
+"次の2つを返してください。" +
+"story：答えを、その人の人生の小さな物語として3〜5文で。語りにないことは足さないでください。" +
+"values：その人が大切にしているのかもしれないことを、日常の言葉で2〜4個。" +
+"推測であり、断定はしないでください。語りにない情報を作らないでください。" +
+'形は JSON で {"story": "…", "values": ["…", "…"]} としてください。' +
+"JSONだけを返してください。前後に説明や記号をつけないでください。";
+
+
+//===== しずくに聴いてもらう =====
+  $("#listen").on("click", function () {
+    const a1 = $("#story-a1").val();    // 一つ目の答え
+    const a2 = $("#story-a2").val();    // 二つ目の答え
+    if (a1 =="" && a2 =="") {           // どちらも空なら
+
+     alert("ひとことでも、大丈夫です");
+      return;   // ここで終わり
+    }
+
+    $("#listen").prop("disabled", true).text("しずくが聴いています...");   // 聴いてもらっているあいだは、ボタンを押せないようにする
+    console.log(a1,a2);   // 確かめ用：集めた答えをConsoleに出す
+
+    $.ajax({
+      url: claudeUrl,
+      type: "post",
+      contentType: "application/json",
+      headers: {
+        "x-api-key": claudeKey,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      data: JSON.stringify({
+        model: model,
+        max_tokens: 4000,
+        system: shizukuRole,
+        messages: [
+          { role: "user", content: "自分らしかったころ：" + a1 + "\nいきいきしていたと感じたころ：" + a2 }
+        ]
+      }),
+    }).done(function (data) {
+      console.log(data);   // 確かめ用：しずくの答えをConsoleに出す
+    
+    // 荷物の中から、typeが”text”(本当の答え）のものを探す
+    let text = "";
+    for (let i = 0; i < data.content.length; i++) {
+      if (data.content[i].type == "text") {
+        text = data.content[i].text;
+      }
+    }
+
+    text = text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1);
+    const answer = JSON.parse(text);   // JSON文字列を、荷物に変える
+
+    $("#story-text").val(answer.story);   // しずくのまとめた物語を、書く欄に入れる
+
+    $("#story-values").empty();           // しずくのまとめた大切にしていることを、書く欄に入れる
+    for (let i = 0; i < answer.values.length; i++) {
+      $("#story-values").append($("<span>").addClass("value").text(answer.values[i]));
+    }
+
+    $("#story-result").show();   // しずくの答えを出す
+    unsaved = true;              // 書きかけ札を立てる（しずくの答えも、書いたことになるので）
+
+    }).fail(function (xhr) {
+      console.log(xhr.responseText);   // うまくいかなかった理由を観る
+      alert("しずくとつながれませんでした。もう少し待って、もう一度試してください。");    
+    }).always(function () {
+      $("#listen").prop("disabled", false).text("💧 しずくに聴いてもらう");     //　ボタンを元に戻す
+    });
+  });
+
+
   // ④ 印刷ボタン：画面を印刷する
   $("#print").on("click", function () {
     window.print();

@@ -290,6 +290,16 @@ color: #1f5fa8; /* しずくの問いは青 */
   color: #1f5fa8;
   margin: 0 0 4px;
 }
+
+.story-box textarea {                /* しずくが紡いだ物語の欄 */
+  field-sizing: content;             /* 中身の長さに合わせて、欄が自動でのびる */
+  min-height: 8em;                   /* 短いときも、これくらいの高さはとっておく */
+  font-size: 1.1rem;                 /* 字を少し大きく */
+  line-height: 2;                    /* 行と行のあいだを広く */
+  padding: 16px;                     /* 縁と字のあいだも、ゆったり */
+}
+
+
 #reply-area {
   display: none;                     /* しずくが問いかけるまで、かくしておく */
 }

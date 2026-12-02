@@ -422,6 +422,11 @@
     $("#output").append($("<h4>").text(title));        // 項目の名前
     $("#output").append($("<p>").text(text));          // 書いた中身
   }
+    // ===== 音声入力：🎤 の場所を整える：どの🎤も、自分が入れる欄のすぐ上へ引っ越しさせる =====
+  $(".mic").each(function () {
+    const target = $("#" + $(this).attr("data-target"));  // この🎤が入れる欄
+    $(this).insertBefore(target);                        // その欄のすぐ上へ引っ越し
+  });
 
     // ===== 音声入力：🎤 を押すと、止めるまで聞きつづけて、となりの欄に入れる =====
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -586,6 +591,19 @@
         style:  $("#funeral-style").val(),
         notify: $("#funeral-notify").val(),
         grave:  $("#funeral-grave").val()
+      },
+
+      story:{                          // 人生の物語の荷物
+        a1: $("#story-a1").val(),     // ①の答え
+        a2: $("#story-a2").val(),     // ②の答え
+        card: $("input[name='q3card']:checked").val() || "",  // ③の丸い札
+        a3: $("#story-a3").val(),     // ③の答え
+        text1: $("#story-text-1").val(),  // ①の物語
+        text2: $("#story-text-2").val(),  // ②の物語
+        text3: $("#story-text-3").val(),  // ③の物語
+        values1: storyValues[1],
+        values2: storyValues[2],
+        values3: storyValues[3]
       },
 
       message: $("#message").val()
@@ -816,6 +834,7 @@ $("#make-story").prop("disabled", true).text("しずくが紡いでいます..."
     }
 
     $("#story-result").show();          // 物語の場所を出す
+    $("#result-" + topic).appendTo($(".listen[data-q='" + topic + "']").closest(".q-block"));   // 物語を、その問いのかたまりの中（いちばん下）へ引っこしさせる
     $("#result-" + topic).show();       // いま話していた問いの物語を出す
 
     // この問いの対話はおしまい。次の問いに備えて、やりとりの場所を片づける

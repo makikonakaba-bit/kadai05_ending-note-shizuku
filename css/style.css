@@ -135,6 +135,52 @@
     color: #fff;
   }
 
+    /* ===== 物語の扉：人生の物語だけ、別格に ===== */
+  .story-door {
+    display: flex;                   /* アイコンと文字を横に並べる */
+    align-items: center;
+    gap: 16px;
+    width: 100%;                     /* 横いっぱい */
+    background: #fffaf0;             /* クリーム色の紙 */
+    color: #1a2b4c;
+    border: 2px solid #d4a017;       /* からし色の縁 */
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin: 16px 0 4px;
+    text-align: left;
+    font-family: "BIZ UDPMincho", serif;   /* 物語は明朝体 */
+  }
+  .story-door.active {               /* 開いているときも、青くせず、紙のまま少しこく */
+    background: #fff3cc;
+    color: #1a2b4c;
+    border-color: #b8860b;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  }
+  .door-icon {
+    width: 56px;
+    height: auto;
+    border-radius: 50%;              /* 丸く切りぬく */
+    mix-blend-mode: multiply;        /* 画像の白いところを、下のクリーム色にとけこませる（白を透けさせる） */
+  }
+  .door-title {
+    display: block;
+    font-size: 1.4rem;
+    font-weight: bold;
+    line-height: 1.5;
+    margin-bottom: 6px;              /* 2行のあいだを、ゆったり */
+  }
+  .door-sub {
+    display: block;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: #6b5a2a;
+  }
+  .cat-guide {                       /* 「物語のあとで、ノートに書きとめる」 */
+    color: #555;
+    font-size: 0.9rem;
+    margin: 16px 0 4px;
+  }
+
   /* ===== 分野のかたまり ===== */
   .cat {
     display: none;                 /* 最初は全部かくす。押された分野だけ出す */
@@ -300,6 +346,65 @@ color: #1f5fa8; /* しずくの問いは青 */
 }
 
 
+/* ===== 道すじ（①→②→③→📒） ===== */
+.steps {
+  display: flex;                     /* 丸を横に並べる */
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 20px;
+}
+.step {
+  flex: 1;                           /* 4つを同じ幅に */
+  position: relative;
+  text-align: center;
+  font-size: 0.85rem;
+  color: #6b7a90;
+  cursor: pointer;
+}
+.step .dot {
+  position: relative;
+  z-index: 1;                        /* 線より前に出す */
+  display: block;
+  width: 2.4em;
+  height: 2.4em;
+  line-height: 2.2em;
+  margin: 0 auto 4px;
+  border: 2px solid #d4a017;
+  border-radius: 50%;
+  background: #fff;
+  color: #6b5a2a;
+  font-weight: bold;
+}
+.step:not(:last-child)::after {      /* 丸と丸をつなぐ点線 */
+  content: "";
+  position: absolute;
+  top: 1.2em;
+  left: 50%;
+  width: 100%;
+  border-top: 2px dashed #d4a017;
+}
+.step.done .dot {                    /* 物語ができた問い */
+  background: #fffbe6;
+}
+.step.now .dot {                     /* いまの問い */
+  background: #d4a017;
+  color: #fff;
+}
+.step.now {
+  color: #1a2b4c;
+  font-weight: bold;
+}
+.next-step {                         /* 「次の問いへ →」：物語ができたら出す */
+  display: none;
+  margin-top: 20px;
+  background: #d4a017;
+}
+.note-door {                         /* 📒 ノートへの入り口のことば */
+  font-family: "BIZ UDPMincho", serif;
+  font-size: 1.1rem;
+  line-height: 2;
+  margin: 8px 0 12px;
+}
 #reply-area {
   display: none;                     /* しずくが問いかけるまで、かくしておく */
 }

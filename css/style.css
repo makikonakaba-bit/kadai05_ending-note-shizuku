@@ -265,6 +265,31 @@ color: #1f5fa8; /* しずくの問いは青 */
   color: #1f5fa8;  /* 読むときの見出しは青 */
 }
 
+.q-block {                           /* 問いひとつずつのかたまり */
+  border-bottom: 1px dashed #ccc;
+  padding-bottom: 12px;
+  margin-bottom: 8px;
+}
+.cards label {                       /* ③のカード：押しやすい大きな札にする */
+  display: block;
+  background: #fffbe6;
+  border: 2px solid #d4a017;
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin: 8px 0;
+  cursor: pointer;
+}
+.talk-me, .talk-shizuku {
+  white-space: pre-wrap;             /* 吹き出しの中の改行を、そのまま出す */
+}
+.story-box {                         /* 問いごとの物語：できるまで、かくしておく */
+  display: none;
+  margin-top: 16px;
+}
+.story-box h4 {
+  color: #1f5fa8;
+  margin: 0 0 4px;
+}
 #reply-area {
   display: none;                     /* しずくが問いかけるまで、かくしておく */
 }

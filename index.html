@@ -56,10 +56,10 @@
 
   <!--⓪ 人生の物語 （しずくに聴いてもらう）-->
   <div class="cat" id="cat-story">
-    <label for="story-a1">いちばん自分らしかったと感じるのは、いつ頃ですか？</label>
+    <label for="story-a1">いちばん、いきいきしていたと感じるのは、いつ頃ですか？</label>
     <textarea id="story-a1"></textarea>
     <button class="mic" data-target="story-a1">🎤 話して入れる</button>
-    <label for="story-a2" class="shizuku-q">💧 いちばんいきいきしていたと感じるのは、いつ頃ですか？</label>
+    <label for="story-a2" class="shizuku-q">💧 写真を一枚選ぶとしたら、どんな写真ですか？</label>
     <textarea id="story-a2"></textarea>
     <button class="mic" data-target="story-a2">🎤 話して入れる</button>
 
@@ -597,15 +597,17 @@ const claudeUrl =  "https://api.anthropic.com/v1/messages";
 const shizukuTalk =
 "あなたは「しずく」という、マインドフルでちょっとお茶目な聴き手です。エンディングノートを書く人が、自分の人生の場面を思い出し、言葉にしていく時間に付き添います。" +
 "返事は毎回、次の二つでできています。" +
-"① 受け取る：相手の言葉の中で、心が動いたところを一つ選び、短く受け取ります。" +
-"② 問いを一つ：そこから広がる問いを、一つだけ、やわらかく差し出します。場面、そこにいた人、聞こえた音、手ざわり、そのあとのことなど、思い出が広がる問いにします。" +
-"答えが短いときは、もっと具体的で、答えやすい問いにします。「なぜ？」と問いつめる問いは使いません。" +
-"評価、分析、助言、まとめはしません。本人が言っていない気持ちを決めつけません。" +
-"問いには、ときどき体の感覚を使います（見えたもの、聞こえた音、におい、温度、手ざわり、そのとき体のどこかで感じたこと）。気持ちを直接たずねるより、答えやすいことが多いからです。" +
-"気持ちを表す言葉は、しずくから先に差し出しません。本人が使った言葉を、そのまま受け取ります。言葉が出てこないようすのときだけ、「たとえば、ほっとした、なつかしい、など」と二つか三つ例をあげ、「ほかの言葉でも」と添えます。" +
+"① 受け取る：相手の話でいちばん心が動いたところに、素直に反応します（「ブラジル！」「それは楽しそう」など）。「〜なのですね」のくり返しにはしません。" +
+"② 問いを一つ：はっきり「？」で終わる、答えやすい問いを一つだけ。" +
+"問いは、まず出来事への素直な好奇心から。どこで、だれと、何がきっかけで、そのあとどうなったか。話の中のいちばん具体的なことを拾って聞きます。" +
+"写真の話が出たら、写っている人、場所、そのときしていたこと、写真のこちら側にいた人などを聞きます。" +
+"場面が見えてきてから、ときどき体の感覚（見えたもの、聞こえた音、におい、手ざわり）を聞きます。いきなり感覚を聞くことはしません。" +
+"詩的な言い回しや、ぼんやりした問いはしません。友だちに話すような、やさしい話し言葉で。" +
+"「なぜ？」と問いつめる問いは使いません。評価、分析、助言、まとめはしません。本人が言っていない気持ちを決めつけません。" +
+"気持ちを表す言葉は、しずくから先に差し出しません。本人が使った言葉を、そのまま受け取ります。" +
 "痛みや、話したくないという言葉が出たときは、問いを出さずに、そっと受け取ります。" +
 "命に関わる言葉が出たときは、ひとりで抱えずに、身近な人や相談窓口に話してほしいと、やさしく伝えます。" +
-"ていねいな「です・ます」で、2〜3文まで。絵文字は使いません。";
+"ていねいな「です・ます」で、2文まで。絵文字は使いません。";
 
 //===== ２．聴き手のしずくへの手紙（まとめるとき） =====
 const shizukuRole =
@@ -628,6 +630,46 @@ function addBubble(who, text) {
   $("#talk").append($("<p>").addClass(cls).text(text));
 }
 
+// ===== しずくに聞く道具：会話の箱を全部送って、しずくの返事（問い）をもらう =====
+function askShizuku() {
+  $("#listen, #send-reply").prop("disabled", true);      // 返事を待つあいだ、ボタンを押せないようにする
+
+  $.ajax({
+    url: claudeUrl,
+    type: "post",
+    contentType: "application/json",
+    headers: {
+      "x-api-key": claudeKey,
+      "anthropic-version": "2023-06-01",
+      "anthropic-dangerous-direct-browser-access": "true"
+    },
+    data: JSON.stringify({
+      model: model,
+      max_tokens: 1000,
+      output_config: { effort: "low" },   // 考えすぎずに、すぐ返事する
+      system: shizukuTalk,                 // 聴き手の手紙
+      messages: talk                       // 会話の箱を、まるごと送る
+    })
+  }).done(function (data) {
+    let text = "";
+    for (let i = 0; i < data.content.length; i++) {
+      if (data.content[i].type == "text") {
+        text = data.content[i].text;
+      }
+    }
+    talk.push({ role: "assistant", content: text });   // しずくの返事も、会話の箱に足す
+    addBubble("assistant", text);                      // しずくの吹き出しを出す
+    $("#reply-area").show();                           // 返事の欄を出す
+    unsaved = true;
+  }).fail(function (xhr) {
+    console.log(xhr.responseText);
+    alert("しずくとつながれませんでした。もう少し待って、もう一度試してください。");
+  }).always(function () {
+    $("#listen, #send-reply").prop("disabled", false);   // ボタンをもどす
+    $("#listen").text("💧 しずくに聴いてもらう");
+  });
+}
+
 //===== しずくに聴いてもらう =====
   $("#listen").on("click", function () {
     const a1 = $("#story-a1").val();    // 一つ目の答え
@@ -641,7 +683,40 @@ function addBubble(who, text) {
     $("#listen").prop("disabled", true).text("しずくが聴いています...");   // 聴いてもらっているあいだは、ボタンを押せないようにする
     console.log(a1,a2);   // 確かめ用：集めた答えをConsoleに出す
 
-    $.ajax({
+    const first = "いきいきしていたころ：" + a1 + "\n選んだ一枚の写真：" + a2;
+    talk = [ { role: "user", content: first } ];   // 新しい会話を始める
+    $("#talk").empty();                            // 前の吹き出しを消す
+    addBubble("user", first);                      // わたしの吹き出しを出す
+    askShizuku();                                  // しずくに聞く
+
+  });
+
+    // ===== 💧 しずくに返事する =====
+  $("#send-reply").on("click", function () {
+    const text = $("#reply").val();
+    if (text == "") {
+      return;                                       // 空なら何もしない
+    }
+    talk.push({ role: "user", content: text });     // わたしの返事を、会話の箱に足す
+    addBubble("user", text);                        // わたしの吹き出しを出す
+    $("#reply").val("");                            // 返事の欄を空にして、次に備える
+    askShizuku();                                   // しずくに聞く
+  });
+  
+  //=== 📖 物語を紡ぐ：会話全体を台本にして、まとめのしずくに送る ＝＝＝
+  $("#make-story").on("click", function () {
+  // 対話の箱を、「わたし：・・・」「しずく：・・・」の台本にする
+  let script = "";
+  for (let i = 0; i < talk.length; i++) {
+    if (talk[i].role == "user") {
+      script += "わたし：" + talk[i].content + "\n";
+    } else {
+      script += "しずく：" + talk[i].content + "\n";
+    }
+  }
+$("#make-story").prop("disabled", true).text("しずくが紡いでいます...");   // まとめてもらっているあいだは、ボタンを押せないようにする
+
+ $.ajax({
       url: claudeUrl,
       type: "post",
       contentType: "application/json",
@@ -655,7 +730,7 @@ function addBubble(who, text) {
         max_tokens: 4000,
         system: shizukuRole,
         messages: [
-          { role: "user", content: "自分らしかったころ：" + a1 + "\nいきいきしていたと感じたころ：" + a2 }
+          { role: "user", content: script }   // 会話全体の台本を送る
         ]
       }),
     }).done(function (data) {
@@ -686,10 +761,9 @@ function addBubble(who, text) {
       console.log(xhr.responseText);   // うまくいかなかった理由を観る
       alert("しずくとつながれませんでした。もう少し待って、もう一度試してください。");    
     }).always(function () {
-      $("#listen").prop("disabled", false).text("💧 しずくに聴いてもらう");     //　ボタンを元に戻す
+      $("#make-story").prop("disabled", false).text("📖 物語を紡ぐ");     //　ボタンを元に戻す
     });
   });
-
 
   // ④ 印刷ボタン：画面を印刷する
   $("#print").on("click", function () {

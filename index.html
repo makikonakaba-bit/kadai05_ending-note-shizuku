@@ -358,8 +358,7 @@
     from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
   import { firebaseConfig, claudeKey } from "./config.js";   // Claude のキーも config.js から
 
-  import{ firebaseConfig } from "./config.js";
-  import{ needsList, fellingsMet, feelingsUnmet} from "./nvc-lists.js";
+  import { needsList, feelingsMet, feelingsUnmet } from "./nvc-lists.js";   // NVC のニーズと気持ちのリスト
 
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);

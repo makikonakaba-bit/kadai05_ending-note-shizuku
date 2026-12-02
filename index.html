@@ -358,9 +358,10 @@
     from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
   import { firebaseConfig, claudeKey } from "./config.js";   // Claude のキーも config.js から
 
- 
+  import{ firebaseConfig } from "./config.js";
+  import{ needsList, fellingsMet, feelingsUnmet} from "./nvc-lists.js";
 
-    const app = initializeApp(firebaseConfig);
+  const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
   let dbRef;
 
@@ -669,7 +670,9 @@ const shizukuRole =
 "あなたは「しずく」です。エンディングノートを書く人と、聴き手しずくの対話を読みます。" +
 "次の2つを返してください。" +
 "story：対話に出た本人の言葉、場面、感覚をできるだけそのまま使い、本人の一人称（わたし）で、200〜400字の小さな物語にしてください。評価や教訓のまとめはせず、最後は情景で静かに終えてください。対話にないことは足さないでください。" +
-"values：その人が大切にしているのかもしれないことを、日常の言葉で2〜4個。" +
+"values：本人が大切にしているのかもしれないことを、2〜3個。次のニーズの言葉を手がかりにして、その人の話に合う、やわらかい日常の言葉で、15字くらいまでの短いひとことにしてください（例：「だれかとつながっていること」「ひとりで静かにいられる時間」「役に立てたと感じること」）。" +
+"「ニーズ」という言葉や、専門的でかたい言い方は使いません。対話の中に、はっきりした根拠があるものだけを選びます。" +
+"手がかりにするニーズの言葉：" + needsList.join("、") + "。" +
 "推測であり、断定はしないでください。語りにない情報を作らないでください。" +
 '形は JSON で {"story": "…", "values": ["…", "…"]} としてください。' +
 "JSONだけを返してください。前後に説明や記号をつけないでください。";

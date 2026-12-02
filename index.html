@@ -38,24 +38,23 @@
   <button id="join">部屋に入る</button>
 </div>
 
-<!-- エンディングノートを書く場所 -->
+<!-- 場所をえらぶ帯：人生の物語・ノート・一冊 -->
+<nav id="places" class="no-print">
+  <button class="place-btn" data-place="story">人生の物語</button>
+  <button class="place-btn" data-place="note">ノート</button>
+  <button class="place-btn" data-place="book">一冊</button>
+</nav>
+
+<!-- エンディングノートを書く場所（人生の物語と、ノート） -->
+<!-- class="note-only" は、「ノート」を開いているときだけ出すもの -->
 <div id="note-area" class="no-print">
-  <h2>ノートを書く</h2>
+  <h2 class="note-only">ノートを書く</h2>
   <label for="uname">書いた人</label>
   <input type="text" id="uname" readonly>
  
  <!-- 分野のボタン：data-cat に、出したいかたまりの名前を書いておく -->
-   <!-- 物語の扉：人生の物語だけ、別格の大きなボタンにする -->
-  <button class="cat-btn story-door" data-cat="story">
-    <img src="img/shizuku.png" alt="" class="door-icon">
-    <span>
-      <span class="door-title">人生の物語</span>
-      <span class="door-sub">まずは自分史づくりから</span>
-    </span>
-  </button>
-
-  <p class="cat-guide">物語のあとで、ノートに書きとめる</p>
-  <div class="cat-buttons">
+  <p class="cat-guide note-only">書きたい分野を、えらんでください</p>
+  <div class="cat-buttons note-only">
     <button class="cat-btn" data-cat="values">大切にしたいこと</button>
     <button class="cat-btn" data-cat="medical">医療・介護</button>
     <button class="cat-btn" data-cat="money">お金・財産</button>
@@ -65,6 +64,14 @@
 
   <!--⓪ 人生の物語 （しずくに聴いてもらう）：三つの問いに、ひとつずつ答えて、しずくと話す -->
   <div class="cat" id="cat-story">
+    <!-- 物語の題字 -->
+    <div class="story-door">
+      <img src="img/shizuku.png" alt="" class="door-icon">
+      <div>
+        <span class="door-title">人生の物語</span>
+        <span class="door-sub">まずは自分史づくりから</span>
+      </div>
+    </div>
     <p class="hint">三つの問いに、ひとつずつ答えてみましょう。答えたら、しずくが聴いてくれます。</p>
 
     <!-- 道すじ：いまどこにいるかを見せる。丸を押すと、その問いへ行ける -->
@@ -362,15 +369,16 @@
   </div> 
  
   <button id="save">保存する</button>
-  <button id="delete">ノートを消す</button>
+  <button id="delete" class="note-only">ノートを消す</button>
   <p id="saved-msg"></p>
 </div>
 
 <!-- エンディングノートを読む場所 -->
 <div id="show-area">
   <h2>エンディングノート</h2>
+  <p class="hint no-print">「保存する」を押した内容が、ここに出ます。</p>
   <div id="output">まだノートはありません。</div>
-  <button id="print" class="no-print">印刷する</button>
+  <button id="print" class="no-print">印刷する（PDFにもできます）</button>
 </div>
 
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
@@ -418,11 +426,12 @@
       $("#user-name").text("ログインしてください");
       $("#login").show();
       $("#logout").hide();
-      $("#room-area, #note-area, #show-area").hide();   // ほかの場所は全部隠す
+      $("#room-area, #places, #note-area, #show-area").hide();   // ほかの場所は全部隠す
       $("#room, #join").prop("disabled", false);        // 合言葉の欄を、また使えるようにもどす
       $("#room").val("");
       $("#note-area textarea").val("");                              // 書く欄を全部空にする
       $("#note-area input[type='radio']").prop("checked", false);    // 丸い札も全部はずす     // 書く欄を空にする
+      clearStory();   // 人生の物語も片づける
       $("#output").text("まだノートはありません。");      // 読む場所も空にする
     }
   });
@@ -436,6 +445,33 @@
     $(".cat-btn[data-cat='" + name + "']").addClass("active");    // 押されたボタンだけ色をこくする
   }
 
+  // ===== 場所を切りかえる：story（人生の物語）・note（ノート）・book（一冊） =====
+  function showPlace(name) {
+    $("#note-area, #show-area").hide();                             // いったん全部かくす
+    $(".place-btn").removeClass("active");                          // 帯の色を全部もどす
+    $(".place-btn[data-place='" + name + "']").addClass("active");  // いまの場所だけ色をこく
+    $("#note-area").attr("data-place", name);                       // いまの場所をメモしておく（CSS が使う）
+
+    if (name == "book") {
+      $("#show-area").show();          // 一冊：読む場所だけ出す
+      return;
+    }
+
+    $("#note-area").show();            // 物語とノートは、書く場所を出す
+    if (name == "story") {
+      $(".note-only").hide();          // ノートだけのものは、かくす
+      showCat("story");
+    } else {
+      $(".note-only").show();
+      showCat("values");
+    }
+  }
+
+  // 帯のボタンを押したら、その場所へ
+  $(".place-btn").on("click", function () {
+    showPlace($(this).attr("data-place"));
+  });
+
   $(".cat-btn").on("click", function () {
     const name = $(this).attr("data-cat");    // 押されたボタンの data-cat を読む
     showCat(name);
@@ -448,6 +484,48 @@
     $("#output").append($("<h4>").text(title));        // 項目の名前
     $("#output").append($("<p>").text(text));          // 書いた中身
   }
+
+  // 読む場所に、物語を1つ足す道具（題・物語・価値観の札）
+  function addStory(title, text, values) {
+    if (!text) return;                                         // 物語がなければ、とばす
+    $("#output").append($("<h4>").text(title));
+    $("#output").append($("<p>").addClass("story-text").text(text));
+
+    const box = $("<div>");                                    // 札を入れる箱
+    for (let i = 0; i < values.length; i++) {
+      box.append($("<span>").addClass("value").text(values[i]));
+    }
+    $("#output").append(box);
+  }
+
+  // 保存してあった物語を1つ、画面にもどす道具（n は何番目の問いか）
+  function restoreStory(n, text, values) {
+    if (!text) return;                              // 物語がなければ、何もしない
+
+    $("#story-text-" + n).val(text);                // 物語を欄にもどす
+    storyValues[n] = values;                        // 札の箱にももどす（次の保存で消えないように）
+
+    $("#story-values-" + n).empty();                // 前の札を消してから
+    for (let i = 0; i < values.length; i++) {       // 札を並べる
+      $("#story-values-" + n).append($("<span>").addClass("value").text(values[i]));
+    }
+
+    $("#result-" + n).show();                             // 物語の箱を出す
+    $("#q-block-" + n + " .next-step").show();            // 「次の問いへ →」を出す
+    $(".step[data-step='" + n + "']").addClass("done");   // 道すじに「できた」のしるし
+  }
+
+    // 人生の物語を、はじめの状態にもどす道具
+  function clearStory() {
+    talk = [];                                     // 会話の箱を空に
+    storyValues = { 1: [], 2: [], 3: [] };         // 札の箱を空に
+    $("#talk").empty();                            // 吹き出しを消す
+    $("#story-values-1, #story-values-2, #story-values-3").empty();   // 札を消す
+    $("#reply-area, .story-box, .next-step").hide();                  // 返事の欄・物語・次へをかくす
+    $(".step").removeClass("done");                // 「できた」のしるしをはずす
+    showStep(1);                                   // ①の問いにもどる
+  }
+
     // ===== 音声入力：🎤 の場所を整える：どの🎤も、自分が入れる欄のすぐ上へ引っ越しさせる =====
   $(".mic").each(function () {
     const target = $("#" + $(this).attr("data-target"));  // この🎤が入れる欄
@@ -510,10 +588,8 @@
     $("#room").prop("disabled", true);
     $("#join").prop("disabled", true);
 
-       $("#note-area").show();
-    $("#show-area").show();
-    showCat("story");     // 部屋に入ったら、まず「人生の物語」を開いておく
-
+    $("#places").show();    // 場所をえらぶ帯を出す
+    showPlace("story");     // 部屋に入ったら、まず「人生の物語」を開いておく
 
   // 部屋に入ったら、もう使わない欄は隠して、画面をすっきりさせる
     $("#room-area").hide();
@@ -539,13 +615,10 @@
            $("#output").append($("<p>").text(note.uname + "　" + note.datetime));
 
       $("#output").append($("<h3>").text("人生の物語"));
-      addItem("① いきいきしていたころ", story.text1);
-      addItem("大切にしているのかもしれないこと", (story.values1 || []).join("・"));
-      addItem("② 一枚の写真", story.text2);
-      addItem("大切にしているのかもしれないこと", (story.values2 || []).join("・"));
-      addItem("③ " + (story.card || "手わたしたいこと"), story.text3);
-      addItem("大切にしているのかもしれないこと", (story.values3 || []).join("・"));
-  
+      addStory("① いきいきしていたころ", story.text1, story.values1 || []);
+      addStory("② 一枚の写真", story.text2, story.values2 || []);
+      addStory("③ " + (story.card || "手わたしたいこと"), story.text3, story.values3 || []);
+
       $("#output").append($("<h3>").text("大切にしたいこと"));
       addItem("大切にしてきたこと", values.cherish);
       addItem("好きなこと・楽しみ", values.joy);
@@ -573,6 +646,13 @@
       $("#output").append($("<h3>").text("大切な人へ"));
       addItem("メッセージ", note.message);
 
+      // 中身のない章は出さない：見出しのすぐ次が項目（h4）でなければ、見出しを消す
+      $("#output h3").each(function () {
+        if (!$(this).next().is("h4")) {
+          $(this).remove();
+        }
+      });
+
       // --- 書く欄にも戻しておく（続きを書けるように） ---
       $("#values-cherish").val(values.cherish);
       $("#values-joy").val(values.joy);
@@ -595,10 +675,18 @@
       $("#funeral-grave").val(funeral.grave);
 
       $("#message").val(note.message);
-    });
-  });
+    
+      // --- 人生の物語ももどす ---
+      $("#story-a1").val(story.a1);
+      $("#story-a2").val(story.a2);
+      $("#story-a3").val(story.a3);
+      $("input[name='q3card'][value='" + story.card + "']").prop("checked", true);
 
-  
+      restoreStory(1, story.text1, story.values1 || []);
+      restoreStory(2, story.text2, story.values2 || []);
+      restoreStory(3, story.text3, story.values3 || []);
+    });    
+  });      
 
    // ===== ② 保存する：荷物の中に、分野ごとの荷物を入れる =====
   $("#save").on("click", function () {
@@ -666,6 +754,7 @@
       remove(dbRef);
       $("#note-area textarea").val("");                              // 書く欄を全部空にする（名前は input なので残る）
       $("#note-area input[type='radio']").prop("checked", false);    // 丸い札も全部はずす
+      clearStory();   // 人生の物語も片づける
       unsaved = false;                                               // 消したので、守るものはない
     }
   });
@@ -748,8 +837,8 @@ $(".next-step").on("click", function () {
 
 // 「📒 ノートを書きはじめる」を押したら、ノートの最初の分野を開く
 $("#go-note").on("click", function () {
-  showCat("values");
-  document.querySelector(".cat-guide").scrollIntoView({ behavior: "smooth" });
+  showPlace("note");
+  document.querySelector("#places").scrollIntoView({ behavior: "smooth" });
 });
 
 showStep(1);   // はじめは ① の問いから

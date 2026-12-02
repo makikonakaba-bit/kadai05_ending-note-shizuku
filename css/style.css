@@ -2,7 +2,7 @@
     font-size: 18px;                 /* ものさし（1rem）。ボタンでここを取りかえる */
   }
 
-     #room-area, #note-area, #show-area, #logout {
+     #room-area, #places, #note-area, #show-area, #logout {
     display: none;
   }
 
@@ -39,7 +39,7 @@
     margin-bottom: 16px;     /* 高さは決めずに、中身の分だけのばす */
   }
    body {
-    background: #ffffff;             /* 白地 */
+    background: #f6f1e4;             /* 生成り色。白いカードが浮かんで見える */
     color: #1a2b4c;                  /* 文字は、黒に近い紺色 */
     font-family: "BIZ UDPGothic", "Meiryo", sans-serif;   /* UDフォント。読みこめないときはメイリオ */
     font-size: 1rem;                 /* 文字を少し大きく */
@@ -110,6 +110,8 @@
   .logo {
     width: 56px;
     height: auto;
+    border-radius: 50%;              /* 丸く切りぬく */
+    mix-blend-mode: multiply;        /* 画像の白いところを、背景にとけこませる */
   }
 
   header h1 {
@@ -184,8 +186,6 @@
   /* ===== 分野のかたまり ===== */
   .cat {
     display: none;                 /* 最初は全部かくす。押された分野だけ出す */
-    border-top: 2px dashed #ccc;
-    padding-top: 4px;
   }
 
   /* ===== 丸い札・ひとことの説明・注意 ===== */
@@ -312,7 +312,6 @@ color: #1f5fa8; /* しずくの問いは青 */
 }
 
 .q-block {                           /* 問いひとつずつのかたまり */
-  border-bottom: 1px dashed #ccc;
   padding-bottom: 12px;
   margin-bottom: 8px;
 }
@@ -423,7 +422,80 @@ color: #1f5fa8; /* しずくの問いは青 */
   margin: 8px 0 8px 40px;            /* 左をあけて、しずくと見分けやすく */
 }
 
+/* ===== 場所をえらぶ帯 ===== */
+#places {
+  border-bottom: 2px solid #d8cfb8;
+  margin: 16px 0;
+}
+.place-btn {                         /* 枠も色もつけず、文字だけ */
+  background: none;
+  color: #5b5a52;
+  border-radius: 0;
+  border-bottom: 4px solid transparent;
+  padding: 8px 16px;
+  margin: 0;
+}
+.place-btn.active {                  /* いまの場所は、紺の太字と下線 */
+  color: #1f5fa8;
+  border-bottom-color: #1f5fa8;
+  font-weight: bold;
+}
+
+/* ===== 白いカード ===== */
+#room-area, #note-area, #show-area {
+  background: #fff;
+  border-radius: 14px;
+  padding: 20px 24px 28px;
+  box-shadow: 0 2px 10px rgba(80, 60, 20, 0.08);
+}
+
+/* ===== ボタンの強い・弱い：ひかえめなボタンは、白地に細い枠 ===== */
+#logout, #make-story, #note-area[data-place="story"] #save {
+  background: #fff;
+  color: #1f5fa8;
+  border: 1px solid #1f5fa8;
+}
+#make-story:disabled {               /* 待っているあいだは灰色 */
+  color: #777;
+  border-color: #ccc;
+}
+#logout {
+  padding: 4px 14px;
+  font-size: 0.85rem;
+  margin: 0;
+}
+.next-step {
+  background: #1f5fa8;               /* 次へ進むボタンは、しっかり濃く */
+}
+.step.now .dot, .mic.listening {
+  color: #1a2b4c;                    /* からし色の上の字は、紺のほうが読みやすい */
+}
+.story-door {                        /* 題字：枠を細く */
+  width: auto;
+  border-width: 1px;
+  margin-top: 0;
+}
+.cards label, .think {
+  border-width: 1px;                 /* 太い枠は、書く欄だけに残す */
+}
+
+/* ===== 物語は明朝体 ===== */
+.story-box textarea, #output .story-text {
+  font-family: "BIZ UDPMincho", serif;
+}
+#output .story-text {
+  font-size: 1.1rem;
+  line-height: 2;
+}
+
   @media print {
+    body {
+      background: #fff;
+    }
+    #show-area {                     /* 紙では、カードの飾りをはずす */
+      padding: 0;
+      box-shadow: none;
+    }
     .no-print {
       display: none !important;
     }

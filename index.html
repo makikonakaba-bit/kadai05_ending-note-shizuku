@@ -514,6 +514,12 @@
     $("#show-area").show();
     showCat("story");     // 部屋に入ったら、まず「人生の物語」を開いておく
 
+
+  // 部屋に入ったら、もう使わない欄は隠して、画面をすっきりさせる
+    $("#room-area").hide();
+    $("label[for='uname'], #uname").hide();          // 「書いた人」の欄（名前は保存のときに自動で入る）
+    $("#user-name").text($("#user-name").text() + "（合言葉：" + room + "）");   // どの部屋にいるかは、あいさつの横に小さく残す
+
     onValue(dbRef, function (data) {
       const note = data.val();
       if (note == null) {

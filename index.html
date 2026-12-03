@@ -38,11 +38,11 @@
   <button id="join">部屋に入る</button>
 </div>
 
-<!-- 場所をえらぶ帯：人生の物語・ノート・一冊 -->
+<!-- 場所をえらぶ帯：話す・書く・読む・渡す -->
 <nav id="places" class="no-print">
-  <button class="place-btn" data-place="story">人生の物語</button>
-  <button class="place-btn" data-place="note">ノート</button>
-  <button class="place-btn" data-place="book">一冊</button>
+  <button class="place-btn" data-place="story">話す</button>
+  <button class="place-btn" data-place="note">書く</button>
+  <button class="place-btn" data-place="book">読む・渡す</button>
 </nav>
 
 <!-- ひと呼吸の画面（ふだんは、かくしておく） -->
@@ -89,10 +89,8 @@
       <img src="img/shizuku.png" alt="" class="door-icon">
       <div>
         <span class="door-title">人生の物語</span>
-        <span class="door-sub">まずは自分史づくりから</span>
       </div>
     </div>
-    <p class="hint">三つの問いに、ひとつずつ答えてみましょう。答えたら、しずくが聴いてくれます。</p>
 
     <!-- 道すじ：いまどこにいるかを見せる。丸を押すと、その問いへ行ける -->
     <ol class="steps">
@@ -104,7 +102,7 @@
 
     <!-- 問い① -->
     <div class="q-block" id="q-block-1">
-      <label for="story-a1">① いちばん、いきいきしていたと感じるのは、いつ頃ですか？</label>
+      <label for="story-a1">① いちばん、いきいきしていたのは？</label>
       <textarea id="story-a1"></textarea>
       <button class="mic" data-target="story-a1">🎤 話して入れる</button>
       <div><button class="listen" data-q="1">💧 しずくに聴いてもらう</button></div>
@@ -120,7 +118,7 @@
 
     <!-- 問い② -->
     <div class="q-block" id="q-block-2">
-      <label for="story-a2">② 写真を一枚選ぶとしたら、どんな写真ですか？</label>
+      <label for="story-a2">② 一枚だけ、写真を選ぶなら？</label>
       <textarea id="story-a2"></textarea>
       <button class="mic" data-target="story-a2">🎤 話して入れる</button>
       <div><button class="listen" data-q="2">💧 しずくに聴いてもらう</button></div>
@@ -390,16 +388,24 @@
   </div> 
  
   <button id="save">保存する</button>
+    <button id="go-book" class="note-only">保存して 読む・渡すへ →</button>
   <button id="delete" class="note-only">ノートを消す</button>
   <p id="saved-msg"></p>
 </div>
 
 <!-- エンディングノートを読む場所 -->
 <div id="show-area">
+    <div class="no-print">
+    <button class="book-btn" data-book="book-note">エンディングノート</button>
+    <button class="book-btn" data-book="acp-area">ACP文書の草案</button>
+  </div>
+  <div id="book-note">
   <h2>エンディングノート</h2>
   <p class="hint no-print">「保存する」を押した内容が、ここに出ます。</p>
   <div id="output">まだノートはありません。</div>
   <button id="print" class="no-print">印刷する（PDFにもできます）</button>
+
+  </div>
 
   <!-- ACP文書の草案（話し合いのヒント） -->
   <div id="acp-area">
@@ -514,6 +520,26 @@
   // 帯のボタンを押したら、その場所へ
   $(".place-btn").on("click", function () {
     showPlace($(this).attr("data-place"));
+  });
+
+  
+  // ③の中で、ノートとACPを切りかえる
+  function showBook(name) {
+    $("#book-note, #acp-area").hide();                             // いったん両方かくす
+    $("#" + name).show();                                          // えらんだほうを出す
+    $(".book-btn").removeClass("active");
+    $(".book-btn[data-book='" + name + "']").addClass("active");   // えらんだボタンをこくする
+  }
+  $(".book-btn").on("click", function () {
+    showBook($(this).attr("data-book"));
+  });
+  showBook("book-note");                                           // はじめはノート
+
+  // ②の終わりから③へ
+  $("#go-book").on("click", function () {
+    $("#save").click();                                            // 保存してから
+    showPlace("book");
+    window.scrollTo(0, 0);
   });
 
   $(".cat-btn").on("click", function () {
@@ -958,8 +984,8 @@ function drawValues(n) {
 }
 // 問い①②の言葉（③はカードから選んだ言葉を使う）
 const questions = {
-  1: "いちばん、いきいきしていたと感じるのは、いつ頃ですか？",
-  2: "写真を一枚選ぶとしたら、どんな写真ですか？"
+  1: "いちばん、いきいきしていたのは？",
+  2: "一枚だけ、写真を選ぶなら？"
 };
 
 // ===== 道すじ：いまの問いだけを見せる =====

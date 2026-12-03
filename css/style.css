@@ -605,3 +605,19 @@ color: #1f5fa8; /* しずくの問いは青 */
   max-height: 90vh;
   overflow: auto;                  /* 字が大きいときは、箱の中でスクロール */
 }
+
+/* ===== タブの説明と、③の切りかえ ===== */
+.place-btn small {
+  display: block;                  /* 説明を、次の行に出す */
+  font-size: 0.75rem;
+  font-weight: normal;
+}
+.book-btn {
+  background: #fff;
+  color: #1f5fa8;
+  border: 1px solid #1f5fa8;
+}
+.book-btn.active {
+  background: #1f5fa8;
+  color: #fff;
+}

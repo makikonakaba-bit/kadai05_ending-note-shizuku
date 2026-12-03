@@ -1161,6 +1161,7 @@ function askShizuku() {
     $("#talk").empty();                            // 前の吹き出しを消す
         $("#reply-hint").text("急がなくて大丈夫です。話したいところまで、どうぞ");
     addBubble("user", first);                      // わたしの吹き出しを出す
+        checkSupport(answer);                          // つらい言葉があれば、窓口を出す
     askShizuku();                                  // しずくに聞く
 
   });

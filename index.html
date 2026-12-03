@@ -14,22 +14,20 @@
 <header>
   <img src="img/shizuku.png" alt="しずく" class="logo">
   <h1>家族と分かち合う<wbr>エンディングノート</h1>
+  <!-- ログインする場所 -->
+  <div id="login-area" class="no-print">
+    <span id="user-name">ログインしてください</span>
+    <button id="login">Googleでログイン</button>
+    <button id="logout">ログアウト</button>
+  </div>
+  <!-- 字の大きさを選ぶ場所 -->
+  <div class="size-area no-print">
+    <span>字</span>
+    <button class="size-btn" data-size="18">ふつう</button>
+    <button class="size-btn" data-size="22">大きめ</button>
+    <button class="size-btn" data-size="26">とても大きい</button>
+  </div>
 </header>
-
-<!-- 字の大きさを選ぶ場所 -->
-<div class="size-area no-print">
-  字の大きさ：
-  <button class="size-btn" data-size="18">ふつう</button>
-  <button class="size-btn" data-size="22">大きめ</button>
-  <button class="size-btn" data-size="26">とても大きい</button>
-</div>
-
-<!-- ログインする場所 -->
-<div id="login-area" class="no-print">
-  <p id="user-name">ログインしてください</p>
-  <button id="login">Googleでログイン</button>
-  <button id="logout">ログアウト</button>
-</div>
 
 <!-- 合言葉で入る場所 -->
 <div id="room-area" class="no-print">
@@ -110,7 +108,7 @@
       <div class="story-box" id="result-1">
         <h4>① いきいきしていたころの物語</h4>
         <textarea id="story-text-1"></textarea>
-        <p class="hint">しずくが受け取った、あなたの大切なもの</p>
+        <p class="hint">しずくが受け取った、大切なもの。合えば押してください</p>
         <div id="story-values-1"></div>
       </div>
       <button class="next-step" data-next="2">次の問いへ →</button>
@@ -126,7 +124,7 @@
       <div class="story-box" id="result-2">
         <h4>② 一枚の写真の物語</h4>
         <textarea id="story-text-2"></textarea>
-        <p class="hint">しずくが受け取った、あなたの大切なもの</p>
+        <p class="hint">しずくが受け取った、大切なもの。合えば押してください</p>
         <div id="story-values-2"></div>
       </div>
       <button class="next-step" data-next="3">次の問いへ →</button>
@@ -148,7 +146,7 @@
       <div class="story-box" id="result-3">
         <h4>③ 手わたしたいことの物語</h4>
         <textarea id="story-text-3"></textarea>
-        <p class="hint">しずくが受け取った、あなたの大切なもの</p>
+        <p class="hint">しずくが受け取った、大切なもの。合えば押してください</p>
         <div id="story-values-3"></div>
       </div>
       <button class="next-step" data-next="4">📒 エンディングノートへ →</button>
@@ -181,7 +179,7 @@
   <div class="cat" id="cat-values">
     <label for="values-cherish">大切にしてきたこと</label>
     <details class="think">
-      <summary>💡 考えるヒント（押すと開け閉めできます）</summary>
+      <summary>💡 ヒント</summary>
       <ul>
         <li>人生でいちばん大切にしてきたことは何ですか？</li>
         <li>家族や周りの人に、受けついでほしい想いはありますか？</li>
@@ -193,7 +191,7 @@
     <button id="copy-values">💧 しずくが受け取った言葉を入れる</button>
     <label for="values-joy">好きなこと・楽しみ</label>
     <details class="think">
-      <summary>💡 考えるヒント（押すと開け閉めできます）</summary>
+      <summary>💡 ヒント</summary>
       <ul>
         <li>毎日の中で、ほっとするのはどんなときですか？</li>
         <li>長く続けてきた趣味や、地域・仕事のつながりはありますか？</li>
@@ -205,7 +203,7 @@
 
     <label for="values-future">これからやりたいこと</label>
     <details class="think">
-      <summary>💡 考えるヒント（押すと開け閉めできます）</summary>
+      <summary>💡 ヒント</summary>
       <ul>
         <li>元気なうちに、会っておきたい人や行きたい場所はありますか？</li>
         <li>家族と話しておきたいことはありますか？</li>
@@ -221,7 +219,7 @@
        <label>延命措置について</label>
     <p class="hint">心肺蘇生、人工呼吸器、胃ろうなど、命を長らえるための治療</p>
     <details class="think">
-      <summary>💡 考えるヒント（押すと開け閉めできます）</summary>
+      <summary>💡 ヒント</summary>
       <ul>
         <li>回復の見込みが低いとき、命を延ばす治療を続けることをどう感じますか？</li>
         <li>痛みをやわらげることと、命を延ばすことのどちらを大切にしたいですか？</li>
@@ -239,7 +237,7 @@
 
     <label>病名や余命を知りたいか</label>
     <details class="think">
-      <summary>💡 考えるヒント（押すと開け閉めできます）</summary>
+      <summary>💡 ヒント</summary>
       <ul>
         <li>痛みをできるだけ取ることと、意識をはっきり保つことのどちらを大切にしたいですか？</li>
         <li>知ったうえで、やっておきたいことはありますか？</li>
@@ -257,7 +255,7 @@
 
     <label for="medical-careplace">介護を受けたい場所</label>
     <details class="think">
-      <summary>💡 考えるヒント（押すと開け閉めできます）</summary>
+      <summary>💡 ヒント</summary>
       <ul>
         <li>自宅・施設・病院のどこなら、心も体も安心できそうですか？</li>
         <li>そこで、だれとどう過ごしたいですか？</li>
@@ -269,7 +267,7 @@
 
     <label for="medical-place">最期を迎えたい場所</label>
     <details class="think">
-      <summary>💡 考えるヒント（押すと開け閉めできます）</summary>
+      <summary>💡 ヒント</summary>
       <ul>
         <li>最期の時間を、どこで過ごしたいですか？</li>
         <li>そう思うのは、どんな経験や気持ちがあるからですか？</li>
@@ -281,7 +279,7 @@
 
     <label for="medical-proxy">自分で決められないとき、代わりに決めてほしい人</label>
     <details class="think">
-      <summary>💡 考えるヒント（押すと開け閉めできます）</summary>
+      <summary>💡 ヒント</summary>
       <ul>
         <li>自分で決められなくなったとき、だれに任せたいですか？</li>
         <li>その人を選んだ理由は何ですか？</li>
@@ -298,7 +296,7 @@
 
     <label for="money-bank">使っている銀行や保険の会社名</label>
     <details class="think">
-      <summary>💡 考えるヒント（押すと開け閉めできます）</summary>
+      <summary>💡 ヒント</summary>
       <ul>
         <li>家族がまだ知らない口座や保険はありますか？</li>
         <li>税金・保険料・光熱費は、どの方法で払っていますか？（引き落とし・カードなど）</li>
@@ -310,7 +308,7 @@
 
     <label for="money-papers">大切な書類の置き場所</label>
     <details class="think">
-      <summary>💡 考えるヒント（押すと開け閉めできます）</summary>
+      <summary>💡 ヒント</summary>
       <ul>
         <li>通帳・印鑑・権利書・鍵などの置き場所を、家族は知っていますか？</li>
         <li>スマホやパソコンの開け方は、だれに伝えてありますか？（ここには書かないでください）</li>
@@ -322,7 +320,7 @@
 
     <label for="money-will">遺言書があるか、どこにあるか</label>
     <details class="think">
-      <summary>💡 考えるヒント（押すと開け閉めできます）</summary>
+      <summary>💡 ヒント</summary>
       <ul>
         <li>遺言書を書こうと思った、あるいは書いていないのはなぜですか？</li>
         <li>家族や親族のあいだで、心配なことはありますか？</li>
@@ -337,7 +335,7 @@
   <div class="cat" id="cat-funeral">
     <label for="funeral-style">葬儀の形</label>
     <details class="think">
-      <summary>💡 考えるヒント（押すと開け閉めできます）</summary>
+      <summary>💡 ヒント</summary>
       <ul>
         <li>どんな雰囲気のお別れがよいですか？（家族葬・音楽葬・宗教の儀式など）</li>
         <li>お別れを通して、伝えたい想いはありますか？</li>
@@ -349,7 +347,7 @@
 
     <label for="funeral-notify">知らせてほしい人</label>
     <details class="think">
-      <summary>💡 考えるヒント（押すと開け閉めできます）</summary>
+      <summary>💡 ヒント</summary>
       <ul>
         <li>亡くなったとき、必ず連絡してほしい人はだれですか？</li>
         <li>趣味・地域・仕事のつながりで、伝えてほしいグループはありますか？</li>
@@ -361,7 +359,7 @@
 
     <label for="funeral-grave">お墓や供養のこと</label>
     <details class="think">
-      <summary>💡 考えるヒント（押すと開け閉めできます）</summary>
+      <summary>💡 ヒント</summary>
       <ul>
         <li>お墓・納骨・散骨など、希望する形はありますか？</li>
         <li>故郷やゆかりの土地など、思いを寄せる場所はありますか？</li>
@@ -376,7 +374,7 @@
   <div class="cat" id="cat-message">
     <label for="message">大切な人へのメッセージ</label>
     <details class="think">
-      <summary>💡 考えるヒント（押すと開け閉めできます）</summary>
+      <summary>💡 ヒント</summary>
       <ul>
         <li>だれに、どんなことを伝えておきたいですか？</li>
         <li>ありがとう、ごめんね、と言いたい人はいますか？</li>
@@ -464,7 +462,7 @@
   onAuthStateChanged(auth, function (user) {
     if (user) {
       // ログインしている
-      $("#user-name").text(user.displayName + " さん、こんにちは");
+      $("#user-name").text(user.displayName + " さん");
       $("#uname").val(user.displayName);        // 「書いた人」の欄に、ログインした人の名前を入れる
       $("#login").hide();
       $("#logout").show();
@@ -584,6 +582,7 @@
 
     $("#result-" + n).show();                             // 物語の箱を出す
     $("#q-block-" + n + " .next-step").show();            // 「次の問いへ →」を出す
+    $("#q-block-" + n).addClass("made");                  // 物語ができた目じるし（CSS が使う）
     $(".step[data-step='" + n + "']").addClass("done");   // 道すじに「できた」のしるし
   }
 
@@ -599,6 +598,7 @@
     $("#story-values-1, #story-values-2, #story-values-3").empty();   // 札を消す
     $("#reply-area, .story-box, .next-step").hide();                  // 返事の欄・物語・次へをかくす
     $(".step").removeClass("done");                // 「できた」のしるしをはずす
+    $(".q-block").removeClass("made");
     showStep(1);                                   // ①の問いにもどる
   }
 
@@ -606,6 +606,21 @@
   $(".mic").each(function () {
     const target = $("#" + $(this).attr("data-target"));  // この🎤が入れる欄
     $(this).insertBefore(target);                        // その欄のすぐ上へ引っ越し
+  });
+
+  // 項目名・ヒント・マイクを、同じ行にまとめる
+  function rowOf(label) {
+    if (!label.parent().is(".field-row")) {
+      label.wrap($("<div>").addClass("field-row"));      // まだなら、行の箱でつつむ
+    }
+    return label.parent();
+  }
+  $(".think").each(function () {
+    rowOf($(this).prevAll("label").first()).append(this);   // すぐ上の項目名の行へ
+  });
+  $(".mic[data-target]").each(function () {
+    const label = $("label[for='" + $(this).attr("data-target") + "']");
+    if (label.length > 0) rowOf(label).append(this);     // 項目名があれば、その行の右端へ
   });
 
   // ===== ひと呼吸の画面 =====
@@ -625,7 +640,7 @@
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   let rec = null;   // いま聞いている道具（聞いていないときは null ＝ からっぽ）
 
-  $(".mic").on("click", function () {
+  $(".mic[data-target]").on("click", function () {
     if (!Recognition) {
       alert("このブラウザでは音声入力が使えません。Chrome で開いてください。");
       return;
@@ -954,34 +969,55 @@ function chipsOf(s, onlyOk) {
   );
 }
 
-// 札と、3つのボタンを並べる道具
+// 札を並べる道具：札を押すと「合う」、× で外す、＋ で自分の言葉を足す
 function drawValues(n) {
   const place = $("#story-values-" + n).empty();
-  for (let i = 0; i < storyValues[n].length; i++) {
-    const check = storyChecks[n][i] || "";
-    const row = $("<div>").addClass("value-row").toggleClass("no", check == "違う");
-    row.append($("<span>").addClass("value").text(storyValues[n][i]));
 
-    const add = function (label, name) {           // ボタンを1つ作る
-      const btn = $("<button>").addClass("mic").text((check == name ? "✓ " : "") + label);
-      btn.on("click", function () {
-        if (name == "自分") {
-          const words = prompt("あなたの言葉で書いてください", storyValues[n][i]);
-          if (!words || words.trim() == "") return;   // やめたときは、何もしない
-          storyValues[n][i] = words.trim();
-        }
-        storyChecks[n][i] = name;
-        unsaved = true;                            // 書きかけ札を立てる
-        drawValues(n);                             // 並べなおす
-      });
-      row.append(btn);
-    };
-    add("合う", "合う");
-    add("違う", "違う");
-    add("自分の言葉で", "自分");
-    place.append(row);
+  const mark = function (i, name) {                // 答えを書きかえて、並べなおす
+    storyChecks[n][i] = name;
+    unsaved = true;
+    drawValues(n);
+  };
+
+  for (let i = 0; i < storyValues[n].length; i++) {
+    const words = storyValues[n][i];
+    const check = storyChecks[n][i] || "";
+    const ok = check == "合う" || check == "自分";
+    const chip = $("<span>").addClass("chip").toggleClass("ok", ok).toggleClass("no", check == "違う");
+
+    const main = $("<button>").addClass("chip-main").attr("aria-pressed", ok).text((ok ? "✓ " : "") + words);
+    main.on("click", function () {
+      if (check == "自分") {                       // 自分の言葉は、書きなおせる
+        const next = prompt("あなたの言葉で書いてください", words);
+        if (!next || next.trim() == "") return;
+        storyValues[n][i] = next.trim();
+        mark(i, "自分");
+      } else {
+        mark(i, check == "合う" ? "" : "合う");    // もう一度押すと、もとにもどる
+      }
+    });
+
+    const off = $("<button>").addClass("chip-x");
+    if (check == "違う") {
+      off.text("もどす").attr("aria-label", words + " をもどす");
+      off.on("click", function () { mark(i, ""); });
+    } else {
+      off.text("×").attr("aria-label", words + " を外す");
+      off.on("click", function () { mark(i, "違う"); });
+    }
+    place.append(chip.append(main, off));
   }
+
+  const plus = $("<button>").addClass("chip-plus").text("＋ 自分の言葉で");
+  plus.on("click", function () {
+    const next = prompt("あなたの大切なものを書いてください");
+    if (!next || next.trim() == "") return;
+    storyValues[n].push(next.trim());
+    mark(storyValues[n].length - 1, "自分");
+  });
+  place.append(plus);
 }
+
 // 問い①②の言葉（③はカードから選んだ言葉を使う）
 const questions = {
   1: "いちばん、いきいきしていたのは？",
@@ -1021,7 +1057,7 @@ $("#copy-values").on("click", function () {
     .concat(pickValues(storyValues[2], storyChecks[2], true))
     .concat(pickValues(storyValues[3], storyChecks[3], true));         // 確かめた札だけ、1つにつなぐ
   if (all.length == 0) {
-       alert("先に「人生の物語」の札で、「合う」か「自分の言葉で」を押してください。");
+       alert("先に「話す」の札で、合うものを押してください。");
     return;
   }
   let text = $("#values-cherish").val();          // いま書いてある文
@@ -1259,6 +1295,7 @@ $("#make-story").prop("disabled", true).text("しずくが紡いでいます..."
 
     $("#result-" + topic).show();       // いま話していた問いの物語を出す（物語の箱は、その問いのかたまりの中にある）
     $("#q-block-" + topic + " .next-step").show();               // 「次の問いへ →」を出す
+    $("#q-block-" + topic).addClass("made");                     // 物語ができた目じるし（CSS が使う）
     $(".step[data-step='" + topic + "']").addClass("done");     // 道すじの丸に「できた」のしるし
 
     // この問いの対話はおしまい。次の問いに備えて、やりとりの場所を片づける

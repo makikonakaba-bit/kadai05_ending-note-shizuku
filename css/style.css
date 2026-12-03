@@ -621,3 +621,60 @@ color: #1f5fa8; /* しずくの問いは青 */
   background: #1f5fa8;
   color: #fff;
 }
+
+/* ===== 見た目をすっきり（2026-12-04） ===== */
+/* 1. 上をまとめる */
+header { flex-wrap: wrap; gap: 4px 12px; margin-bottom: 8px; }
+header h1 { font-size: 1.2rem; flex: 1 1 10em; word-break: keep-all; }   /* 言葉の途中で折り返さない */
+.logo { width: 44px; }
+#login-area { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; overflow-wrap: anywhere; }
+#login-area button { margin: 0; }
+.size-area { width: 100%; margin: 0; text-align: right; font-size: 0.8rem; }
+.size-btn { border: none; background: none; padding: 4px 8px; margin: 0; font-size: 0.8rem; }
+.size-btn.active { background: #e3edf8; color: #1a2b4c; font-weight: bold; }
+
+/* 2. 濃いボタンは、いちばん押してほしいものだけ */
+#copy-values, #save, .made .listen, .made #send-reply {
+  background: #fff;
+  color: #1f5fa8;
+  border: 1px solid #1f5fa8;
+}
+.cat-btn, #delete { border-width: 1px; }
+.cat-btn.active, .book-btn.active { background: #e3edf8; color: #1a2b4c; font-weight: bold; }
+button:disabled { background: #ccc !important; color: #555 !important; border-color: #ccc !important; }
+
+/* 3. 書く欄の枠を、細くやわらかく */
+input[type="text"], textarea { border: 1px solid #948b74; }
+input[type="text"]:focus, textarea:focus {
+  border-color: #1f5fa8;
+  box-shadow: 0 0 0 2px #1f5fa8;   /* 書いているときだけ、色をつける */
+}
+
+/* 4. 項目名・ヒント・マイクを同じ行に */
+.field-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 16px 0 6px; }
+.field-row label { margin: 0; }
+.field-row .mic { margin: 0 0 0 auto; }
+.field-row .think { order: 1; }
+.field-row .mic { order: 2; }
+.field-row .think[open] { order: 3; flex-basis: 100%; }   /* 開いたら、次の行いっぱいに */
+.think { margin: 0; border: none; background: none; }
+.think summary { padding: 6px; font-size: 0.85rem; font-weight: normal; }
+.think summary::before, .think[open] summary::before { content: ""; }
+.think ul { background: #eef4fb; border-radius: 8px; }
+
+/* 5. 札 */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #b8860b;
+  border-radius: 999px;
+  background: #fff;
+  margin: 4px 6px 4px 0;
+}
+.chip button, .chip-plus { margin: 0; background: none; color: #1a2b4c; padding: 8px 14px; border-radius: 999px; }
+.chip .chip-main { padding-right: 4px; text-align: left; }
+.chip.ok { background: #fff0b8; font-weight: bold; }
+.chip.ok .chip-main { font-weight: bold; }
+.chip.no { border-style: dashed; }
+.chip.no .chip-main { color: #666; text-decoration: line-through; }
+.chip-plus { border: 1px dashed #1f5fa8; color: #1f5fa8; }

@@ -760,7 +760,7 @@
         }
       });
 
-      // 章の見出しに「✏ なおす」を付ける
+      // 章の見出しに「✏ 修正する」を付ける
       const catOf = {                              // 章の名前と、開く場所
         "人生の物語": "story",
         "大切にしたいこと": "values",
@@ -771,7 +771,7 @@
       };
       $("#output h3").each(function () {
         const cat = catOf[$(this).text()];         // この章は、どこで書くか
-        const btn = $("<button>").addClass("mic no-print").text("✏ なおす");
+        const btn = $("<button>").addClass("mic no-print").text("✏ 修正する");
         btn.on("click", function () {
           if (cat == "story") {
             showPlace("story");                    // 物語の画面へ

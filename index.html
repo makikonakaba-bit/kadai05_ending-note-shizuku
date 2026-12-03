@@ -533,17 +533,14 @@
   }
 
   // 保存してあった物語を1つ、画面にもどす道具（n は何番目の問いか）
-  function restoreStory(n, text, values) {
+    function restoreStory(n, text, values, checks) {
     if (!text) return;                              // 物語がなければ、何もしない
 
     $("#story-text-" + n).val(text);   
     closeEdit(n);             // 物語を欄にもどす
-    storyValues[n] = values;                        // 札の箱にももどす（次の保存で消えないように）
-
-    $("#story-values-" + n).empty();                // 前の札を消してから
-    for (let i = 0; i < values.length; i++) {       // 札を並べる
-      $("#story-values-" + n).append($("<span>").addClass("value").text(values[i]));
-    }
+    storyValues[n] = values.slice();                // 札の写しを、箱にもどす
+    storyChecks[n] = values.map((v, i) => checks[i] || "");   // 答えももどす
+    drawValues(n);                                  // 札を並べる
 
     $("#result-" + n).show();                             // 物語の箱を出す
     $("#q-block-" + n + " .next-step").show();            // 「次の問いへ →」を出す
@@ -557,6 +554,7 @@
         closeEdit(3);
     talk = [];                                     // 会話の箱を空に
     storyValues = { 1: [], 2: [], 3: [] };         // 札の箱を空に
+        storyChecks = { 1: [], 2: [], 3: [] };         // 札の答えも空に
     $("#talk").empty();                            // 吹き出しを消す
     $("#story-values-1, #story-values-2, #story-values-3").empty();   // 札を消す
     $("#reply-area, .story-box, .next-step").hide();                  // 返事の欄・物語・次へをかくす
@@ -669,9 +667,9 @@
            $("#output").append($("<p>").text(note.uname + "　" + note.datetime));
 
       $("#output").append($("<h3>").text("人生の物語"));
-      addStory("① いきいきしていたころ", story.text1, story.values1 || []);
-      addStory("② 一枚の写真", story.text2, story.values2 || []);
-      addStory("③ " + (story.card || "手わたしたいこと"), story.text3, story.values3 || []);
+            addStory("① いきいきしていたころ", story.text1, pickValues(story.values1, story.checks1));
+      addStory("② 一枚の写真", story.text2, pickValues(story.values2, story.checks2));
+      addStory("③ " + (story.card || "手わたしたいこと"), story.text3, pickValues(story.values3, story.checks3));
 
       $("#output").append($("<h3>").text("大切にしたいこと"));
       addItem("大切にしてきたこと", values.cherish);
@@ -759,10 +757,9 @@
       $("#story-a2").val(story.a2);
       $("#story-a3").val(story.a3);
       $("input[name='q3card'][value='" + story.card + "']").prop("checked", true);
-
-      restoreStory(1, story.text1, story.values1 || []);
-      restoreStory(2, story.text2, story.values2 || []);
-      restoreStory(3, story.text3, story.values3 || []);
+      restoreStory(1, story.text1, story.values1 || [], story.checks1 || []);
+      restoreStory(2, story.text2, story.values2 || [], story.checks2 || []);
+      restoreStory(3, story.text3, story.values3 || [], story.checks3 || []);
       if (note.acp && !acpEditing){
         acpData = note.acp;
         drawAcp(note);
@@ -815,7 +812,10 @@
         text3: $("#story-text-3").val(),  // ③の物語
         values1: storyValues[1],
         values2: storyValues[2],
-        values3: storyValues[3]
+        values3: storyValues[3],
+        checks1: storyChecks[1],
+        checks2: storyChecks[2],
+        checks3: storyChecks[3]
       },
 
             message: $("#message").val(),
@@ -894,7 +894,54 @@ const shizukuRole =
 let talk = [];  // しずくとの対話の箱。話すたびにここへ一つずつ足していく
 let topic = 1;  // いま、どの問い（1・2・3）について話しているか
 let storyValues = { 1: [], 2: [], 3: [] };   // 問いごとの価値観の札（あとで保存に使う）
+let storyChecks = { 1: [], 2: [], 3: [] };   // 札ごとの答え（""・"合う"・"違う"・"自分"）
 
+// 札をえらび出す道具。「違う」は外す。onlyOk が true なら、確かめた札だけ
+function pickValues(values, checks, onlyOk) {
+  return (values || []).filter(function (v, i) {
+    const c = (checks || [])[i] || "";
+    if (c == "違う") return false;
+    return !onlyOk || c != "";
+  });
+}
+
+// 三つの物語の札を、1つにつなぐ道具
+function chipsOf(s, onlyOk) {
+  return [].concat(
+    pickValues(s.values1, s.checks1, onlyOk),
+    pickValues(s.values2, s.checks2, onlyOk),
+    pickValues(s.values3, s.checks3, onlyOk)
+  );
+}
+
+// 札と、3つのボタンを並べる道具
+function drawValues(n) {
+  const place = $("#story-values-" + n).empty();
+  for (let i = 0; i < storyValues[n].length; i++) {
+    const check = storyChecks[n][i] || "";
+    const row = $("<div>").addClass("value-row").toggleClass("no", check == "違う");
+    row.append($("<span>").addClass("value").text(storyValues[n][i]));
+
+    const add = function (label, name) {           // ボタンを1つ作る
+      const btn = $("<button>").addClass("mic").text((check == name ? "✓ " : "") + label);
+      btn.on("click", function () {
+        if (name == "自分") {
+          const words = prompt("あなたの言葉で書いてください", storyValues[n][i]);
+          if (!words || words.trim() == "") return;   // やめたときは、何もしない
+          storyValues[n][i] = words.trim();
+        }
+        storyChecks[n][i] = name;
+        unsaved = true;                            // 書きかけ札を立てる
+        drawValues(n);                             // 並べなおす
+      });
+      row.append(btn);
+    };
+    add("合う", "合う");
+    add("違う", "違う");
+    add("自分の言葉で", "自分");
+    place.append(row);
+  }
+}
 // 問い①②の言葉（③はカードから選んだ言葉を使う）
 const questions = {
   1: "いちばん、いきいきしていたと感じるのは、いつ頃ですか？",
@@ -930,9 +977,11 @@ $("#go-note").on("click", function () {
 
 // 三つの物語の札を、「大切にしてきたこと」に写す
 $("#copy-values").on("click", function () {
-  const all = storyValues[1].concat(storyValues[2], storyValues[3]);   // 三つの札を1つにつなぐ
+   const all = pickValues(storyValues[1], storyChecks[1], true)
+    .concat(pickValues(storyValues[2], storyChecks[2], true))
+    .concat(pickValues(storyValues[3], storyChecks[3], true));         // 確かめた札だけ、1つにつなぐ
   if (all.length == 0) {
-    alert("まだ札がありません。先に「人生の物語」を紡いでください。");
+       alert("先に「人生の物語」の札で、「合う」か「自分の言葉で」を押してください。");
     return;
   }
   let text = $("#values-cherish").val();          // いま書いてある文
@@ -1142,10 +1191,8 @@ $("#make-story").prop("disabled", true).text("しずくが紡いでいます..."
     closeEdit(topic);
 
     storyValues[topic] = answer.values;            // 札を覚えておく（あとで保存に使う）
-    $("#story-values-" + topic).empty();           // しずくのまとめた大切にしていることを、札にして並べる
-    for (let i = 0; i < answer.values.length; i++) {
-      $("#story-values-" + topic).append($("<span>").addClass("value").text(answer.values[i]));
-    }
+    storyChecks[topic] = answer.values.map(() => "");   // 新しい札は、まだ確かめていない
+    drawValues(topic);                             // 札を並べる
 
     $("#result-" + topic).show();       // いま話していた問いの物語を出す（物語の箱は、その問いのかたまりの中にある）
     $("#q-block-" + topic + " .next-step").show();               // 「次の問いへ →」を出す
@@ -1283,6 +1330,7 @@ $("#make-story").prop("disabled", true).text("しずくが紡いでいます..."
 
     acpTitle("大切にしていること", "ai");
     const chips = [].concat(s.values1 || [], s.values2 || [], s.values3 || []);
+    const chips = chipsOf(s);
     const made = Array.isArray(ai.values) ? ai.values : [];
     if (chips.length == 0) $("#acp").append(part("p", "", "まだ札がありません"));
     for (let i = 0; i < chips.length; i++) {
@@ -1290,6 +1338,7 @@ $("#make-story").prop("disabled", true).text("しずくが紡いでいます..."
       const basis = checkQuote(found && found.basis, source);
       const box = part("div", "acp-box", "").append(editable(chips[i]));
       if (basis) box.append(part("p", "acp-basis", "もとの言葉：「" + basis + "」"));
+            if (chipsOf(s, true).includes(chips[i])) box.append(part("p", "acp-basis", "✓ 本人が確かめました"));
       $("#acp").append(box);
     }
 
@@ -1369,7 +1418,7 @@ $("#make-story").prop("disabled", true).text("しずくが紡いでいます..."
     }
     if ($("#acp").text() != "" && !confirm("いまの草案は、新しいものに変わります。つくり直しますか？")) return;
 
-    const chips = [].concat(s.values1 || [], s.values2 || [], s.values3 || []);
+    const chips = chipsOf(s);
     $("#make-acp").prop("disabled", true).text("しずくが草案を書いています...");
 
     $.ajax({

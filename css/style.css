@@ -577,3 +577,10 @@ color: #1f5fa8; /* しずくの問いは青 */
   border: 1px solid #d8cfb8;
   background: #fffaf0;
 }
+
+/* ===== 札を確かめるボタン ===== */
+.value-row { margin: 6px 0; }
+.value-row.no .value {               /* 「違う」の札は、うすくして線を引く */
+  opacity: 0.5;
+  text-decoration: line-through;
+}

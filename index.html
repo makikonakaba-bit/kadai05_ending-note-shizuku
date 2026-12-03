@@ -395,7 +395,10 @@
     </div>
     <div id="acp"></div>
     <div id="acp-tools" class="no-print">
-      <p class="hint">点線の文は、押すと書きなおせます。書きなおした草案は保存されないので、PDFにして残してください。</p>
+      <p class="hint">「修正する」を押すと、点線の文を書きなおせます。</p>
+      <button id="acp-edit" class="mic">✏ 修正する</button>
+      <button id="acp-ok" class="mic">修正を保存する</button>
+      <button id="acp-no" class="mic">キャンセル</button>
       <button id="print-acp">草案をPDFにする</button>
     </div>
   </div>
@@ -417,7 +420,11 @@
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
   let dbRef;
-  let savedNote = null;                         // クラウドに保存してあるノート（ACPの草案に使う）
+  let savedNote = null;      
+  let acpData = null;                // ACPの草案（保存するもの）
+  let acpEditing = false;            // 草案を直している途中かどうか
+                    
+  // クラウドに保存してあるノート（ACPの草案に使う）
 
   // ===== ログイン =====
   const auth = getAuth(app);                    // ログインの係を用意する
@@ -529,7 +536,8 @@
   function restoreStory(n, text, values) {
     if (!text) return;                              // 物語がなければ、何もしない
 
-    $("#story-text-" + n).val(text);                // 物語を欄にもどす
+    $("#story-text-" + n).val(text);   
+    closeEdit(n);             // 物語を欄にもどす
     storyValues[n] = values;                        // 札の箱にももどす（次の保存で消えないように）
 
     $("#story-values-" + n).empty();                // 前の札を消してから
@@ -755,6 +763,11 @@
       restoreStory(1, story.text1, story.values1 || []);
       restoreStory(2, story.text2, story.values2 || []);
       restoreStory(3, story.text3, story.values3 || []);
+      if (note.acp && !acpEditing){
+        acpData = note.acp;
+        drawAcp(note);
+      }
+    
     });    
   });      
 
@@ -805,7 +818,8 @@
         values3: storyValues[3]
       },
 
-      message: $("#message").val()
+            message: $("#message").val(),
+            acp: acpData                                // ACPの草案（なければ空）
     };
       set(dbRef, note).then(function () {                         // クラウドに保存できたら
       const now = new Date();
@@ -1176,8 +1190,52 @@ $("#make-story").prop("disabled", true).text("しずくが紡いでいます..."
   // 草案を空にする道具（ログアウトしたときや、ノートを消したときに使う）
   function clearAcp() {
     $("#acp").empty();
+        acpData = null;
+        acpEditing = false;
     $("#acp-tools").hide();
+  
   }
+
+  // 保存してある草案を、画面に出す道具
+  function drawAcp(note) {
+    const copy = Object.assign({}, note);          // ノートの写しを作り
+    copy.story = JSON.parse(acpData.story);        // 物語は、草案を作ったときのものにする
+    showAcp(copy, JSON.parse(acpData.ai), acpData.source);
+    const edits = acpData.edits || [];
+    $("#acp .acp-edit").each(function (i) {
+      if (edits[i] !== undefined) $(this).text(edits[i]);   // 直した文があれば、入れかえる
+    });
+    endAcpEdit();
+  }
+
+  // 読むだけの状態にもどす道具
+  function endAcpEdit() {
+    acpEditing = false;
+    $("#acp .acp-edit").removeAttr("contenteditable");
+    $("#acp-edit").show();
+    $("#acp-ok, #acp-no").hide();
+  }
+
+  $("#acp-edit").on("click", function () {         // ✏ 修正する
+    acpEditing = true;
+    $("#acp .acp-edit").attr("contenteditable", "true");
+    $("#acp-edit").hide();
+    $("#acp-ok, #acp-no").show();
+  });
+
+  $("#acp-no").on("click", function () {           // キャンセル
+    drawAcp(savedNote);
+  });
+
+  $("#acp-ok").on("click", function () {           // 修正を保存する
+    acpData.edits = $("#acp .acp-edit").map(function () {
+      return $(this).prop("innerText").trim();     // 点線の文を、ひとつずつ集める
+    }).get();
+    endAcpEdit();
+    $("#save").click();
+  });
+
+
 
   // 部品をつくる道具：種類・クラス・文字
   function part(tag, cls, text) {
@@ -1194,7 +1252,7 @@ $("#make-story").prop("disabled", true).text("しずくが紡いでいます..."
 
   // 書きなおせる文（AIが書いたところに使う）
   function editable(text) {
-    return part("p", "acp-edit", text).attr("contenteditable", "true");
+    return part("p", "acp-edit", text);
   }
 
   // 抜き出した文が、本当に元の文の中にあるかを確かめる（なければ空にする）
@@ -1293,7 +1351,7 @@ $("#make-story").prop("disabled", true).text("しずくが紡いでいます..."
     $("#acp").append(part("p", "acp-basis", "読んで話し合ったことの記録です。法的な効力はありません。"));
 
     $("#acp-tools").show();
-    document.getElementById("acp").scrollIntoView({ behavior: "smooth" });
+
   }
 
   // 「ACP文書の草案をつくる」を押したら、しずくに聞く
@@ -1342,7 +1400,15 @@ $("#make-story").prop("disabled", true).text("しずくが紡いでいます..."
         alert("草案をうまく受け取れませんでした。もう一度押してください。");
         return;
       }
-      showAcp(note, ai, source);
+           acpData = {                                  // 草案を、保存できる形にする
+        ai: JSON.stringify(ai),
+        story: JSON.stringify(s),
+        source: source,
+        edits: []
+      };
+      drawAcp(note);
+      document.getElementById("acp").scrollIntoView({ behavior: "smooth" });
+      $("#save").click();                          // 草案を保存する
     }).fail(function (xhr) {
       console.log(xhr.responseText);
       alert("しずくとつながれませんでした。もう少し待って、もう一度試してください。");

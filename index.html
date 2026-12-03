@@ -38,9 +38,9 @@
 
 <!-- 場所をえらぶ帯：話す・書く・読む・渡す -->
 <nav id="places" class="no-print">
-  <button class="place-btn" data-place="story">話す</button>
-  <button class="place-btn" data-place="note">書く</button>
-  <button class="place-btn" data-place="book">読む・渡す</button>
+  <button class="place-btn" data-place="story">💬 話す</button>
+  <button class="place-btn" data-place="note">✏️ 書く</button>
+  <button class="place-btn" data-place="book">📖 読む・渡す</button>
 </nav>
 
 <!-- ひと呼吸の画面（ふだんは、かくしておく） -->
@@ -63,6 +63,9 @@
   </div>
 </div>
 
+<!-- 保存のお知らせ：どの画面でも、下に少しだけ出る -->
+<div id="saved-msg" class="no-print" role="status"></div>
+
 <!-- エンディングノートを書く場所（人生の物語と、ノート） -->
 <!-- class="note-only" は、「ノート」を開いているときだけ出すもの -->
 <div id="note-area" class="no-print">
@@ -73,11 +76,11 @@
  <!-- 分野のボタン：data-cat に、出したいかたまりの名前を書いておく -->
   <p class="cat-guide note-only">書きたい分野を、えらんでください</p>
   <div class="cat-buttons note-only">
-    <button class="cat-btn" data-cat="values">大切にしたいこと</button>
-    <button class="cat-btn" data-cat="medical">医療・介護</button>
-    <button class="cat-btn" data-cat="money">お金・財産</button>
-    <button class="cat-btn" data-cat="funeral">葬儀・お墓</button>
-    <button class="cat-btn" data-cat="message">大切な人へ</button>
+    <button class="cat-btn" data-cat="values">🌱 大切にしたいこと</button>
+    <button class="cat-btn" data-cat="medical">🩺 医療・介護</button>
+    <button class="cat-btn" data-cat="money">👛 お金・財産</button>
+    <button class="cat-btn" data-cat="funeral">🕊️ 葬儀・お墓</button>
+    <button class="cat-btn" data-cat="message">💌 大切な人へ</button>
   </div>
 
   <!--⓪ 人生の物語 （しずくに聴いてもらう）：三つの問いに、ひとつずつ答えて、しずくと話す -->
@@ -92,9 +95,9 @@
 
     <!-- 道すじ：いまどこにいるかを見せる。丸を押すと、その問いへ行ける -->
     <ol class="steps">
-      <li class="step" data-step="1"><span class="dot">1</span>いきいき</li>
-      <li class="step" data-step="2"><span class="dot">2</span>一枚の写真</li>
-      <li class="step" data-step="3"><span class="dot">3</span>手わたしたいこと</li>
+      <li class="step" data-step="1"><span class="dot">✨</span>いきいき</li>
+      <li class="step" data-step="2"><span class="dot">📷</span>一枚の写真</li>
+      <li class="step" data-step="3"><span class="dot">🎁</span>手わたしたいこと</li>
       <li class="step" data-step="4"><span class="dot">📒</span>ノート</li>
     </ol>
 
@@ -103,7 +106,7 @@
       <label for="story-a1">① いちばん、いきいきしていたのは？</label>
       <textarea id="story-a1"></textarea>
       <button class="mic" data-target="story-a1">🎤 話して入れる</button>
-      <div><button class="listen" data-q="1">💧 しずくに聴いてもらう</button></div>
+      <div><button class="listen" data-q="1"><span class="drop">💧</span> しずくに聴いてもらう</button></div>
 
       <div class="story-box" id="result-1">
         <h4>① いきいきしていたころの物語</h4>
@@ -119,7 +122,7 @@
       <label for="story-a2">② 一枚だけ、写真を選ぶなら？</label>
       <textarea id="story-a2"></textarea>
       <button class="mic" data-target="story-a2">🎤 話して入れる</button>
-      <div><button class="listen" data-q="2">💧 しずくに聴いてもらう</button></div>
+      <div><button class="listen" data-q="2"><span class="drop">💧</span> しずくに聴いてもらう</button></div>
 
       <div class="story-box" id="result-2">
         <h4>② 一枚の写真の物語</h4>
@@ -141,7 +144,7 @@
       </div>
       <textarea id="story-a3"></textarea>
       <button class="mic" data-target="story-a3">🎤 話して入れる</button>
-      <div><button class="listen" data-q="3">💧 しずくに聴いてもらう</button></div>
+      <div><button class="listen" data-q="3"><span class="drop">💧</span> しずくに聴いてもらう</button></div>
 
       <div class="story-box" id="result-3">
         <h4>③ 手わたしたいことの物語</h4>
@@ -168,8 +171,8 @@
       <label for="reply">💧 しずくへの返事</label>
       <textarea id="reply"></textarea>
       <button class="mic" data-target="reply">🎤 話して入れる</button>
-      <div><button id="send-reply">💧 しずくに返事する</button></div>
-      <div><button id="make-story">📖 物語を紡ぐ</button></div>
+      <div><button id="send-reply"><span class="drop">💧</span> しずくに返事する</button></div>
+      <div><button id="make-story"><span class="drop">💧</span> 物語を紡ぐ</button></div>
     </div>
   </div>
 
@@ -188,7 +191,7 @@
     </details>
     <textarea id="values-cherish"></textarea>
     <button class="mic" data-target="values-cherish">🎤 話して入れる</button>
-    <button id="copy-values">💧 しずくが受け取った言葉を入れる</button>
+    <button id="copy-values">しずくが受け取った言葉を入れる</button>
     <label for="values-joy">好きなこと・楽しみ</label>
     <details class="think">
       <summary>💡 ヒント</summary>
@@ -388,7 +391,6 @@
   <button id="save">保存する</button>
     <button id="go-book" class="note-only">保存して 読む・渡すへ →</button>
   <button id="delete" class="note-only">ノートを消す</button>
-  <p id="saved-msg"></p>
 </div>
 
 <!-- エンディングノートを読む場所 -->
@@ -409,12 +411,12 @@
   <div id="acp-area">
     <div class="no-print">
       <p class="hint">物語と札をもとに、家族や医療者と話し合うための草案をつくります。治療の希望を決めるものではありません。</p>
-      <button id="make-acp">📄 ACP文書の草案をつくる</button>
+      <button id="make-acp"><span class="drop">💧</span> ACP文書の草案をつくる</button>
     </div>
     <div id="acp"></div>
     <div id="acp-tools" class="no-print">
       <p class="hint">「修正する」を押すと、点線の文を書きなおせます。</p>
-      <button id="acp-edit" class="mic">✏ 修正する</button>
+      <button id="acp-edit" class="mic">✏️ 修正する</button>
       <button id="acp-ok" class="mic">修正を保存する</button>
       <button id="acp-no" class="mic">キャンセル</button>
       <button id="print-acp">草案をPDFにする</button>
@@ -675,7 +677,7 @@
       rec = null;                                      // からっぽにもどす
     };
 
-    btn.addClass("listening").text("■ 止める");       // 聞いているあいだは「止める」にする
+    btn.addClass("listening").text("🔴 止める");       // 聞いているあいだは「止める」にする
     rec.start();
   });
 
@@ -760,7 +762,7 @@
         }
       });
 
-      // 章の見出しに「✏ 修正する」を付ける
+      // 章の見出しに「✏️ 修正する」を付ける
       const catOf = {                              // 章の名前と、開く場所
         "人生の物語": "story",
         "大切にしたいこと": "values",
@@ -771,7 +773,7 @@
       };
       $("#output h3").each(function () {
         const cat = catOf[$(this).text()];         // この章は、どこで書くか
-        const btn = $("<button>").addClass("mic no-print").text("✏ 修正する");
+        const btn = $("<button>").addClass("mic no-print").text("✏️ 修正する");
         btn.on("click", function () {
           if (cat == "story") {
             showPlace("story");                    // 物語の画面へ
@@ -880,7 +882,7 @@
       const now = new Date();
       const time = (now.getMonth() + 1) + "/" + now.getDate() + " "
                  + now.getHours() + ":" + String(now.getMinutes()).padStart(2, "0");
-           $("#saved-msg").text("保存しました（" + time + "）").show().delay(4000).fadeOut();
+           $("#saved-msg").stop(true, true).text("✓ 保存しました（" + time + "）").show().delay(4000).fadeOut();
       unsaved = false;                                          // 保存できたので、札をたおす
     });
   });
@@ -1085,7 +1087,7 @@ function closeEdit(n) {
 
 for (let n = 1; n <= 3; n++) {                   // 三つの物語に、同じボタンを付ける
   const box = $("#story-text-" + n);
-  const edit = $("<button>").addClass("mic").attr("id", "edit-" + n).text("✏ 修正する");
+  const edit = $("<button>").addClass("mic").attr("id", "edit-" + n).text("✏️ 修正する");
   const ok = $("<button>").addClass("mic").attr("id", "edit-ok-" + n).text("修正を保存する");
   const no = $("<button>").addClass("mic").attr("id", "edit-no-" + n).text("キャンセル");
   box.after(edit, ok, no);                       // 物語の欄のすぐ下に置く
@@ -1145,6 +1147,14 @@ $("#support-close").on("click", function () {
   $("#support").hide();
 });
 
+// ===== 待っているあいだの、しずくのボタン =====
+function dropWait(btn, words) {                    // 💧をゆらして、押せなくする
+  $(btn).prop("disabled", true).addClass("listening-now").html('<span class="drop">💧</span> ' + words);
+}
+function dropBack(btn, words) {                    // もとにもどす
+  $(btn).prop("disabled", false).removeClass("listening-now").html('<span class="drop">💧</span> ' + words);
+}
+
 // ===== しずくに聞く道具：会話の箱を全部送って、しずくの返事（問い）をもらう =====
 function askShizuku() {
   $(".listen, #send-reply").prop("disabled", true);      // 返事を待つあいだ、ボタンを押せないようにする
@@ -1185,8 +1195,8 @@ function askShizuku() {
     console.log(xhr.responseText);
     alert("しずくとつながれませんでした。もう少し待って、もう一度試してください。");
   }).always(function () {
-    $(".listen, #send-reply").prop("disabled", false);   // ボタンをもどす
-    $(".listen").text("💧 しずくに聴いてもらう");
+    dropBack(".listen", "しずくに聴いてもらう");         // ボタンをもどす
+    dropBack("#send-reply", "しずくに返事する");
   });
 }
 
@@ -1215,7 +1225,7 @@ function askShizuku() {
     // （問いのかたまりの中に入るので、ほかの問いに移ると、いっしょにかくれる）
     $("#talk").insertAfter($(this).parent());     // ボタンを包んでいる <div> のすぐ後ろへ
     $("#reply-area").insertAfter("#talk");
-    $(this).prop("disabled", true).text("しずくが聴いています...");   // 聴いてもらっているあいだは、ボタンを押せないようにする
+    dropWait(this, "しずくが聴いています...");   // 聴いてもらっているあいだは、ボタンを押せないようにする
     console.log(question, answer);   // 確かめ用：問いと答えをConsoleに出す
 
     const first = "問い：" + question + "\n答え：" + answer;
@@ -1239,10 +1249,11 @@ function askShizuku() {
     addBubble("user", text);                        // わたしの吹き出しを出す
     checkSupport(text);
     $("#reply").val("");                            // 返事の欄を空にして、次に備える
+    dropWait("#send-reply", "しずくが聴いています...");
     askShizuku();                                   // しずくに聞く
   });
   
-  //=== 📖 物語を紡ぐ：会話全体を台本にして、まとめのしずくに送る ＝＝＝
+  //=== 💧 物語を紡ぐ：会話全体を台本にして、まとめのしずくに送る ＝＝＝
   $("#make-story").on("click", function () {
   // 対話の箱を、「わたし：・・・」「しずく：・・・」の台本にする
   let script = "";
@@ -1253,7 +1264,7 @@ function askShizuku() {
       script += "しずく：" + talk[i].content + "\n";
     }
   }
-$("#make-story").prop("disabled", true).text("しずくが紡いでいます...");   // まとめてもらっているあいだは、ボタンを押せないようにする
+dropWait("#make-story", "しずくが紡いでいます...");   // まとめてもらっているあいだは、ボタンを押せないようにする
 
  $.ajax({
       url: claudeUrl,
@@ -1310,12 +1321,12 @@ $("#make-story").prop("disabled", true).text("しずくが紡いでいます..."
       console.log(xhr.responseText);   // うまくいかなかった理由を観る
       alert("しずくとつながれませんでした。もう少し待って、もう一度試してください。");    
     }).always(function () {
-      $("#make-story").prop("disabled", false).text("📖 物語を紡ぐ");     //　ボタンを元に戻す
+      dropBack("#make-story", "物語を紡ぐ");     //　ボタンを元に戻す
     });
   });
 
   // =====================================================
-  // 📄 ACP文書の草案（話し合いのヒント）をつくる
+  // 💧 ACP文書の草案（話し合いのヒント）をつくる
   //   Claude に送るのは、三つの答え・物語・札だけ。医療やお金の欄は送らない
   // =====================================================
   const shizukuAcp =
@@ -1363,7 +1374,7 @@ $("#make-story").prop("disabled", true).text("しずくが紡いでいます..."
     $("#acp-ok, #acp-no").hide();
   }
 
-  $("#acp-edit").on("click", function () {         // ✏ 修正する
+  $("#acp-edit").on("click", function () {         // ✏️ 修正する
     acpEditing = true;
     $("#acp .acp-edit").attr("contenteditable", "true");
     $("#acp-edit").hide();
@@ -1518,7 +1529,7 @@ $("#make-story").prop("disabled", true).text("しずくが紡いでいます..."
     if ($("#acp").text() != "" && !confirm("いまの草案は、新しいものに変わります。つくり直しますか？")) return;
 
     const chips = chipsOf(s);
-    $("#make-acp").prop("disabled", true).text("しずくが草案を書いています...");
+    dropWait("#make-acp", "しずくが草案を書いています...");
 
     $.ajax({
       url: claudeUrl,
@@ -1561,7 +1572,7 @@ $("#make-story").prop("disabled", true).text("しずくが紡いでいます..."
       console.log(xhr.responseText);
       alert("しずくとつながれませんでした。もう少し待って、もう一度試してください。");
     }).always(function () {
-      $("#make-acp").prop("disabled", false).text("📄 ACP文書の草案をつくる");
+      dropBack("#make-acp", "ACP文書の草案をつくる");
     });
   });
 

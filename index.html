@@ -544,6 +544,9 @@
 
     // 人生の物語を、はじめの状態にもどす道具
   function clearStory() {
+        closeEdit(1);
+        closeEdit(2);
+        closeEdit(3);
     talk = [];                                     // 会話の箱を空に
     storyValues = { 1: [], 2: [], 3: [] };         // 札の箱を空に
     $("#talk").empty();                            // 吹き出しを消す
@@ -931,6 +934,48 @@ $("#copy-values").on("click", function () {
 
 showStep(1);   // はじめは ① の問いから
 
+// ===== 物語の修正 =====
+const storyBefore = {};                          // 直す前の文を、しまっておく箱
+
+// 読むだけの状態にもどす道具
+function closeEdit(n) {
+  $("#story-text-" + n).prop("readonly", true);  // 書けなくする
+  $("#edit-" + n).show();                        // 「修正する」を出す
+  $("#edit-ok-" + n + ", #edit-no-" + n).hide(); // 「保存」「キャンセル」をかくす
+}
+
+for (let n = 1; n <= 3; n++) {                   // 三つの物語に、同じボタンを付ける
+  const box = $("#story-text-" + n);
+  const edit = $("<button>").addClass("mic").attr("id", "edit-" + n).text("✏ 修正する");
+  const ok = $("<button>").addClass("mic").attr("id", "edit-ok-" + n).text("修正を保存する");
+  const no = $("<button>").addClass("mic").attr("id", "edit-no-" + n).text("キャンセル");
+  box.after(edit, ok, no);                       // 物語の欄のすぐ下に置く
+
+  edit.on("click", function () {
+    storyBefore[n] = box.val();                  // いまの文をしまう
+    box.prop("readonly", false).focus();         // 書けるようにする
+    edit.hide();
+    ok.show();
+    no.show();
+  });
+
+  no.on("click", function () {
+    box.val(storyBefore[n]);                     // しまった文にもどす
+    closeEdit(n);
+  });
+
+  ok.on("click", function () {
+    if (box.val().trim() == "") {
+      alert("物語が空です。もとにもどすときは「キャンセル」を押してください。");
+      return;
+    }
+    closeEdit(n);
+    $("#save").click();                          // いつもの「保存する」を動かす
+  });
+
+  closeEdit(n);                                  // はじめは、読むだけ
+}
+
 // 吹き出しを一つ足す道具（who が "user" ならわたし、そうでなければしずく）
 function addBubble(who, text) {
   let cls = "talk-shizuku";
@@ -1080,6 +1125,7 @@ $("#make-story").prop("disabled", true).text("しずくが紡いでいます..."
     const answer = JSON.parse(text);   // JSON文字列を、荷物に変える
 
     $("#story-text-" + topic).val(answer.story);   // しずくのまとめた物語を、いま話していた問いの欄に入れる
+    closeEdit(topic);
 
     storyValues[topic] = answer.values;            // 札を覚えておく（あとで保存に使う）
     $("#story-values-" + topic).empty();           // しずくのまとめた大切にしていることを、札にして並べる

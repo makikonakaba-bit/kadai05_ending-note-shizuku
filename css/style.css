@@ -570,3 +570,10 @@ color: #1f5fa8; /* しずくの問いは青 */
   #acp h3, #acp h4 { break-after: avoid; }
   .acp-edit { border-bottom: none; }
 }
+
+
+/* ===== 読むだけの物語 ===== */
+.story-box textarea:read-only {
+  border: 1px solid #d8cfb8;
+  background: #fffaf0;
+}

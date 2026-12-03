@@ -505,3 +505,68 @@ color: #1f5fa8; /* しずくの問いは青 */
     }
   
   }
+
+  /* ===== ひと呼吸の画面 ===== */
+#breath {
+  display: none;
+  position: fixed;                 /* 画面に貼りつける */
+  inset: 0;                        /* 上下左右、すきまなし */
+  z-index: 100;                    /* いちばん手前 */
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  background: #f6f1e4;
+  text-align: center;
+  font-family: "BIZ UDPMincho", serif;
+  font-size: 1.4rem;
+}
+.breath-circle {
+  width: 10rem;
+  height: 10rem;
+  border: 2px solid #1f5fa8;
+  border-radius: 50%;              /* 丸くする */
+  animation: breath 10s ease-in-out infinite;
+}
+@keyframes breath {
+  0%, 100% { transform: scale(0.6); }   /* 吐ききったとき */
+  40%      { transform: scale(1.2); }   /* 4秒で吸い、6秒で吐く */
+}
+@media (prefers-reduced-motion: reduce) {
+  .breath-circle { animation: none; }   /* 動きが苦手な人には、止めておく */
+}
+
+/* ===== ACP文書の草案 ===== */
+#acp-tools { display: none; }
+#acp h3 { border-bottom: 2px solid #d4a017; margin: 24px 0 8px; }
+#acp h4 { margin: 0; }
+#acp p { margin: 4px 0; white-space: pre-wrap; }
+.mark-me, .mark-ai {                 /* だれの言葉かを見分ける印 */
+  font-size: 0.75rem;
+  border: 1px solid;
+  border-radius: 4px;
+  padding: 1px 8px;
+  margin-left: 10px;
+}
+.mark-me { color: #1a6b34; }
+.mark-ai { color: #5b3a94; }
+.acp-caution { background: #fffaf0; border: 1px solid #d4a017; padding: 8px 12px; font-size: 0.9rem; }
+.acp-box { border-left: 4px solid #d8cfb8; padding: 4px 12px; margin: 8px 0; break-inside: avoid; }
+.acp-basis, .acp-meta { font-size: 0.85rem; color: #555; }
+.acp-edit { border-bottom: 1px dashed #5b3a94; }   /* 点線のところは、書きなおせる */
+.acp-blank { min-height: 4.5em; border: 1px solid #999; }
+.acp-quote { font-family: "BIZ UDPMincho", serif; font-size: 1.1rem; }
+.acp-sign { border-bottom: 1px solid #1a2b4c; padding-top: 1.6em; }
+#acp table { width: 100%; border-collapse: collapse; }
+#acp th, #acp td { border: 1px solid #999; padding: 6px 10px; text-align: left; vertical-align: top; white-space: pre-wrap; }
+#acp th { width: 30%; }
+#acp tr { break-inside: avoid; }
+@media print {
+  #acp-area { display: none; }                          /* ふつうの印刷では、草案を出さない */
+  body.print-acp #acp-area { display: block; }
+  body.print-acp header, body.print-acp #output, body.print-acp #show-area > h2 { display: none; }
+  html:has(body.print-acp) { font-size: 14px !important; }
+  body.print-acp { max-width: none; padding: 0; line-height: 1.6; }
+  #acp h3, #acp h4 { break-after: avoid; }
+  .acp-edit { border-bottom: none; }
+}

@@ -45,6 +45,12 @@
   <button class="place-btn" data-place="book">一冊</button>
 </nav>
 
+<!-- ひと呼吸の画面（ふだんは、かくしておく） -->
+<div id="breath" class="no-print">
+  <div class="breath-circle"></div>
+  <p>ゆっくり吸って、<br>ながく吐いてみましょう。</p>
+  <button id="breath-skip">すぐに始める</button>
+</div>
 <!-- エンディングノートを書く場所（人生の物語と、ノート） -->
 <!-- class="note-only" は、「ノート」を開いているときだけ出すもの -->
 <div id="note-area" class="no-print">
@@ -92,7 +98,7 @@
       <div class="story-box" id="result-1">
         <h4>① いきいきしていたころの物語</h4>
         <textarea id="story-text-1"></textarea>
-        <p class="hint">大切にしているのかもしれないこと</p>
+        <p class="hint">しずくが受け取った、あなたの大切なもの</p>
         <div id="story-values-1"></div>
       </div>
       <button class="next-step" data-next="2">次の問いへ →</button>
@@ -108,7 +114,7 @@
       <div class="story-box" id="result-2">
         <h4>② 一枚の写真の物語</h4>
         <textarea id="story-text-2"></textarea>
-        <p class="hint">大切にしているのかもしれないこと</p>
+        <p class="hint">しずくが受け取った、あなたの大切なもの</p>
         <div id="story-values-2"></div>
       </div>
       <button class="next-step" data-next="3">次の問いへ →</button>
@@ -130,7 +136,7 @@
       <div class="story-box" id="result-3">
         <h4>③ 手わたしたいことの物語</h4>
         <textarea id="story-text-3"></textarea>
-        <p class="hint">大切にしているのかもしれないこと</p>
+        <p class="hint">しずくが受け取った、あなたの大切なもの</p>
         <div id="story-values-3"></div>
       </div>
       <button class="next-step" data-next="4">📒 エンディングノートへ →</button>
@@ -148,6 +154,7 @@
 
     <!-- しずくへの返事（しずくが問いかけたら出す） -->
     <div id="reply-area">
+      <p class="hint" id="reply-hint"></p>
       <label for="reply">💧 しずくへの返事</label>
       <textarea id="reply"></textarea>
       <button class="mic" data-target="reply">🎤 話して入れる</button>
@@ -171,7 +178,7 @@
     </details>
     <textarea id="values-cherish"></textarea>
     <button class="mic" data-target="values-cherish">🎤 話して入れる</button>
-
+    <button id="copy-values">💧 しずくが受け取った言葉を入れる</button>
     <label for="values-joy">好きなこと・楽しみ</label>
     <details class="think">
       <summary>💡 考えるヒント（押すと開け閉めできます）</summary>
@@ -379,6 +386,19 @@
   <p class="hint no-print">「保存する」を押した内容が、ここに出ます。</p>
   <div id="output">まだノートはありません。</div>
   <button id="print" class="no-print">印刷する（PDFにもできます）</button>
+
+  <!-- ACP文書の草案（話し合いのヒント） -->
+  <div id="acp-area">
+    <div class="no-print">
+      <p class="hint">物語と札をもとに、家族や医療者と話し合うための草案をつくります。治療の希望を決めるものではありません。</p>
+      <button id="make-acp">📄 ACP文書の草案をつくる</button>
+    </div>
+    <div id="acp"></div>
+    <div id="acp-tools" class="no-print">
+      <p class="hint">点線の文は、押すと書きなおせます。書きなおした草案は保存されないので、PDFにして残してください。</p>
+      <button id="print-acp">草案をPDFにする</button>
+    </div>
+  </div>
 </div>
 
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
@@ -397,6 +417,7 @@
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
   let dbRef;
+  let savedNote = null;                         // クラウドに保存してあるノート（ACPの草案に使う）
 
   // ===== ログイン =====
   const auth = getAuth(app);                    // ログインの係を用意する
@@ -433,6 +454,8 @@
       $("#note-area input[type='radio']").prop("checked", false);    // 丸い札も全部はずす     // 書く欄を空にする
       clearStory();   // 人生の物語も片づける
       $("#output").text("まだノートはありません。");      // 読む場所も空にする
+      savedNote = null;
+      clearAcp();                               // 草案も片づける
     }
   });
 
@@ -491,6 +514,10 @@
     $("#output").append($("<h4>").text(title));
     $("#output").append($("<p>").addClass("story-text").text(text));
 
+    if (values.length > 0) {                                   // 札があるときだけ、見出しを出す
+      $("#output").append($("<p>").addClass("hint").text("しずくが受け取った、あなたの大切なもの"));
+    }
+
     const box = $("<div>");                                    // 札を入れる箱
     for (let i = 0; i < values.length; i++) {
       box.append($("<span>").addClass("value").text(values[i]));
@@ -531,6 +558,19 @@
     const target = $("#" + $(this).attr("data-target"));  // この🎤が入れる欄
     $(this).insertBefore(target);                        // その欄のすぐ上へ引っ越し
   });
+
+  // ===== ひと呼吸の画面 =====
+  let breathTimer = null;                        // 10秒をはかる時計
+  function showBreath() {
+    clearTimeout(breathTimer);                   // 前の時計を止める
+    $("#breath").stop(true, true).css("display", "flex");   // 画面いっぱいに出す
+    breathTimer = setTimeout(hideBreath, 10000); // 10秒たったら消す（1000 = 1秒）
+  }
+  function hideBreath() {
+    clearTimeout(breathTimer);
+    $("#breath").fadeOut(1000);                  // 1秒かけて、うすくなって消える
+  }
+  $("#breath-skip").on("click", hideBreath);     // ボタンを押したら、すぐ消す
 
     // ===== 音声入力：🎤 を押すと、止めるまで聞きつづけて、となりの欄に入れる =====
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -590,6 +630,7 @@
 
     $("#places").show();    // 場所をえらぶ帯を出す
     showPlace("story");     // 部屋に入ったら、まず「人生の物語」を開いておく
+    showBreath();           // 話す前に、ひと呼吸
 
   // 部屋に入ったら、もう使わない欄は隠して、画面をすっきりさせる
     $("#room-area").hide();
@@ -598,7 +639,9 @@
 
     onValue(dbRef, function (data) {
       const note = data.val();
+      savedNote = note;                         // 草案に使うので、覚えておく
       if (note == null) {
+        clearAcp();                             // ノートがなくなったら、草案も消す
         $("#output").text("まだノートはありません。");
         return;
       }
@@ -792,17 +835,18 @@ const shizukuTalk =
 "気持ちを表す言葉は、しずくから先に差し出しません。本人が使った言葉を、そのまま受け取ります。" +
 "痛みや、話したくないという言葉が出たときは、問いを出さずに、そっと受け取ります。" +
 "命に関わる言葉が出たときは、ひとりで抱えずに、身近な人や相談窓口に話してほしいと、やさしく伝えます。" +
-"ていねいな「です・ます」で、2文まで。絵文字は使いません。";
+"ていねいな「です・ます」で、2文まで。絵文字は使いません。" +
+"場面が見え、そこにいた人やしていたことがわかり、本人の思いが本人の言葉で語られていたら、返事の最後に【紡】とだけつけます。ひとつでも足りなければ、つけません。話の回数では決めません。";
 
 //===== ２．聴き手のしずくへの手紙（まとめるとき） =====
 const shizukuRole =
 "あなたは「しずく」です。エンディングノートを書く人と、聴き手しずくの対話を読みます。" +
 "次の2つを返してください。" +
-"story：対話に出た本人の言葉、場面、感覚をできるだけそのまま使い、本人の一人称（わたし）で、200〜400字の小さな物語にしてください。評価や教訓のまとめはせず、最後は情景で静かに終えてください。対話にないことは足さないでください。" +
+"story：対話に出た本人の言葉、場面、感覚をできるだけそのまま使い、本人の一人称（わたし）で、400字までの小さな物語にしてください。話が短いときは、物語も短くしてください。評価や教訓のまとめはせず、最後は情景で静かに終えてください。対話にないことは足さないでください。" +
 "values：本人が大切にしているのかもしれないことを、2〜3個。次のニーズの言葉を手がかりにして、その人の話に合う、やわらかい日常の言葉で、15字くらいまでの短いひとことにしてください（例：「だれかとつながっていること」「ひとりで静かにいられる時間」「役に立てたと感じること」）。" +
+"values には「かもしれない」をつけず、「〜こと」「〜時間」のような名詞の形で終えてください。語りにない情報を作らないでください。" +
 "「ニーズ」という言葉や、専門的でかたい言い方は使いません。対話の中に、はっきりした根拠があるものだけを選びます。" +
 "手がかりにするニーズの言葉：" + needsList.join("、") + "。" +
-"推測であり、断定はしないでください。語りにない情報を作らないでください。" +
 '形は JSON で {"story": "…", "values": ["…", "…"]} としてください。' +
 "JSONだけを返してください。前後に説明や記号をつけないでください。";
 
@@ -831,14 +875,34 @@ $(".step").on("click", function () {
 
 // 「次の問いへ →」を押したら、次へ進んで、道すじのところまで画面を動かす
 $(".next-step").on("click", function () {
-  showStep($(this).attr("data-next"));
+  const next = $(this).attr("data-next");
+  showStep(next);
   document.querySelector(".steps").scrollIntoView({ behavior: "smooth" });
+  if (next != "4") showBreath();                 // 問いに入る前に、ひと呼吸
 });
 
 // 「📒 ノートを書きはじめる」を押したら、ノートの最初の分野を開く
 $("#go-note").on("click", function () {
   showPlace("note");
   document.querySelector("#places").scrollIntoView({ behavior: "smooth" });
+});
+
+// 三つの物語の札を、「大切にしてきたこと」に写す
+$("#copy-values").on("click", function () {
+  const all = storyValues[1].concat(storyValues[2], storyValues[3]);   // 三つの札を1つにつなぐ
+  if (all.length == 0) {
+    alert("まだ札がありません。先に「人生の物語」を紡いでください。");
+    return;
+  }
+  let text = $("#values-cherish").val();          // いま書いてある文
+  for (let i = 0; i < all.length; i++) {
+    if (!text.includes(all[i])) {                 // まだ入っていない札だけ
+      if (text != "") text += "\n";               // 文があれば、改行して
+      text += "・" + all[i];                      // 下に足す
+    }
+  }
+  $("#values-cherish").val(text);
+  unsaved = true;                                 // 書きかけ札を立てる
 });
 
 showStep(1);   // はじめは ① の問いから
@@ -879,9 +943,14 @@ function askShizuku() {
         text = data.content[i].text;
       }
     }
+    const ready = text.includes("【紡】");              // 合図があるか
+    text = text.replaceAll("【紡】", "").trim();        // 合図は消す
     talk.push({ role: "assistant", content: text });   // しずくの返事も、会話の箱に足す
     addBubble("assistant", text);                      // しずくの吹き出しを出す
     $("#reply-area").show();                           // 返事の欄を出す
+    if (ready) {
+      $("#reply-hint").text("物語に紡げそうです。まだ話したければ、続けてどうぞ");
+    }
     unsaved = true;
   }).fail(function (xhr) {
     console.log(xhr.responseText);
@@ -923,6 +992,7 @@ function askShizuku() {
     const first = "問い：" + question + "\n答え：" + answer;
     talk = [ { role: "user", content: first } ];   // 新しい会話を始める
     $("#talk").empty();                            // 前の吹き出しを消す
+        $("#reply-hint").text("急がなくて大丈夫です。話したいところまで、どうぞ");
     addBubble("user", first);                      // わたしの吹き出しを出す
     askShizuku();                                  // しずくに聞く
 
@@ -930,6 +1000,7 @@ function askShizuku() {
 
     // ===== 💧 しずくに返事する =====
   $("#send-reply").on("click", function () {
+    if(rec) rec.abort();
     const text = $("#reply").val();
     if (text == "") {
       return;                                       // 空なら何もしない
@@ -1010,6 +1081,216 @@ $("#make-story").prop("disabled", true).text("しずくが紡いでいます..."
     }).always(function () {
       $("#make-story").prop("disabled", false).text("📖 物語を紡ぐ");     //　ボタンを元に戻す
     });
+  });
+
+  // =====================================================
+  // 📄 ACP文書の草案（話し合いのヒント）をつくる
+  //   Claude に送るのは、三つの答え・物語・札だけ。医療やお金の欄は送らない
+  // =====================================================
+  const shizukuAcp =
+  "あなたは「しずく」です。本人の答えと人生の物語を読み、家族や医療者と話し合うための草案を手伝います。決めるためではなく、話し合いのヒントです。" +
+  "読んだものに書かれていないことは足しません。診断や治療のすすめはしません。" +
+  "portrait：この人がどんな人に見えるかを、120字くらいで。推測は「〜かもしれません」と書きます。" +
+  "values：渡された札ごとに、name（札の言葉をそのまま）と basis（もとになった一文を、そのまま抜き出す）。" +
+  "hints：cpr（心肺蘇生）、ventilator（人工呼吸器）、tube（人工栄養）、drip（点滴）の4つ。" +
+  "それぞれ text（読み取れる傾向。必ず「〜かもしれません」で終える）、basis（根拠の一文を、そのまま抜き出す）、" +
+  "level（高＝本人がその治療についてはっきり語っている、中＝いくつかの語りから読み取れる、低＝手がかりが少ない）、" +
+  "ask（本人にたずねる、やさしい問いを一つ）。" +
+  "根拠がないときは、text と basis を空の文字にします。自然や静けさが好きというだけで、治療を望まないとは考えません。ask は必ず書きます。" +
+  "quote：本人らしさが出ている一文を、そのまま抜き出します。" +
+  '形は JSON で {"portrait":"","values":[{"name":"","basis":""}],"hints":{"cpr":{"text":"","basis":"","level":"","ask":""},"ventilator":{},"tube":{},"drip":{}},"quote":""} とし、hints の4つは、どれも cpr と同じ形にしてください。' +
+  "JSONだけを返してください。";
+
+  const hintNames = { cpr: "心肺蘇生（CPR）", ventilator: "人工呼吸器", tube: "人工栄養（胃ろうなど）", drip: "点滴" };
+
+  // 草案を空にする道具（ログアウトしたときや、ノートを消したときに使う）
+  function clearAcp() {
+    $("#acp").empty();
+    $("#acp-tools").hide();
+  }
+
+  // 部品をつくる道具：種類・クラス・文字
+  function part(tag, cls, text) {
+    return $("<" + tag + ">").addClass(cls).text(text || "");
+  }
+
+  // 章の見出し。who は "me"（本人記入）か "ai"（AI読み取り）。なければ印なし
+  function acpTitle(text, who) {
+    const h = part("h3", "", text);
+    if (who == "me") h.append(part("span", "mark-me", "本人記入"));
+    if (who == "ai") h.append(part("span", "mark-ai", "AI読み取り"));
+    $("#acp").append(h);
+  }
+
+  // 書きなおせる文（AIが書いたところに使う）
+  function editable(text) {
+    return part("p", "acp-edit", text).attr("contenteditable", "true");
+  }
+
+  // 抜き出した文が、本当に元の文の中にあるかを確かめる（なければ空にする）
+  function checkQuote(quote, source) {
+    const clean = function (s) { return String(s || "").replace(/[\s「」『』]/g, ""); };
+    const q = clean(quote);
+    if (q.length < 4 || !clean(source).includes(q)) return "";
+    return String(quote).replace(/[「」『』]/g, "").trim();
+  }
+
+  // 草案を画面に組み立てる
+  function showAcp(note, ai, source) {
+    const m = note.medical || {};
+    const v = note.values || {};
+    const s = note.story || {};
+    const join = function (a, b) { return [a, b].filter(Boolean).join("\n"); };
+    $("#acp").empty();
+
+    $("#acp").append(part("h2", "", "わたしの思いを伝え、話し合うための文書（草案）"));
+    $("#acp").append(part("p", "acp-meta", "お名前：" + (note.uname || "") + "　／　作成日：" + new Date().toLocaleDateString("ja-JP")));
+    $("#acp").append(part("p", "acp-caution", "話し合いのための参考資料です。医療の指示書や、法的な文書ではありません。「AI読み取り」は推測で、まちがうことがあります。本人に確かめてください。「本人記入」とちがうときは、本人記入を大切にします。気持ちは、いつ変わっても大丈夫です。"));
+
+    acpTitle("この人について", "ai");
+    $("#acp").append(editable(ai.portrait));
+
+    acpTitle("意思を託したい人", "me");
+    $("#acp").append(part("p", "", m.proxy || "まだ書いていません"));
+
+    acpTitle("大切にしていること", "ai");
+    const chips = [].concat(s.values1 || [], s.values2 || [], s.values3 || []);
+    const made = Array.isArray(ai.values) ? ai.values : [];
+    if (chips.length == 0) $("#acp").append(part("p", "", "まだ札がありません"));
+    for (let i = 0; i < chips.length; i++) {
+      const found = made.find(function (x) { return x.name == chips[i]; });
+      const basis = checkQuote(found && found.basis, source);
+      const box = part("div", "acp-box", "").append(editable(chips[i]));
+      if (basis) box.append(part("p", "acp-basis", "もとの言葉：「" + basis + "」"));
+      $("#acp").append(box);
+    }
+
+    acpTitle("本人が書いた希望", "me");
+    const rows = [
+      ["大切にしてきたこと", v.cherish],
+      ["最期を迎えたい場所", m.place],
+      ["介護を受けたい場所", m.careplace],
+      ["病名や余命を知りたいか", join(m.kokuchi, m.kokuchiNote)],
+      ["延命措置について", join(m.enmei, m.enmeiNote)]
+    ];
+    const table = $("<table>");
+    for (let i = 0; i < rows.length; i++) {
+      table.append($("<tr>").append(part("th", "", rows[i][0]), part("td", "", rows[i][1] || "まだ書いていません")));
+    }
+    $("#acp").append(table);
+
+    acpTitle("語りから見えるヒント", "ai");
+    $("#acp").append(part("p", "acp-basis", "希望を決めるものではなく、話し合いのきっかけです。確信度：高＝はっきり語っている／中＝いくつかの語りから／低＝手がかりが少ない"));
+    for (const key in hintNames) {
+      const h = (ai.hints || {})[key] || {};
+      const basis = checkQuote(h.basis, source);
+      const text = String(h.text || "").trim();
+      const ok = basis && /かもしれません。?$/.test(text);       // 根拠があり「かもしれません」で終わるときだけ出す
+      const level = ["高", "中", "低"].includes(h.level) ? h.level : "低";
+      const box = part("div", "acp-box", "");
+      box.append(part("h4", "", hintNames[key] + (ok ? "　確信度 " + level : "")));
+      box.append(editable(ok ? text : "語りからは、読み取れませんでした。"));
+      if (ok) box.append(part("p", "acp-basis", "もとの言葉：「" + basis + "」"));
+      if (h.ask) box.append(editable("話してみる問い：" + h.ask));
+      $("#acp").append(box);
+    }
+
+    acpTitle("状況ごとの考え（これから話し合って書く）");
+    const cases = ["回復が見込めるとき", "回復の見込みが低いとき", "意識がもどらないとき"];
+    for (let i = 0; i < cases.length; i++) {
+      $("#acp").append(part("div", "acp-box acp-blank", cases[i]));
+    }
+
+    acpTitle("医師に確かめたいこと");
+    const asks = ["苦痛をやわらげる治療について"];
+    if (!m.proxy) asks.push("代わりに決める人について");
+    for (let i = 1; i < rows.length; i++) {                      // 空の欄と「まだ決められない」を拾う
+      if (!rows[i][1] || rows[i][1].includes("まだ決められない")) asks.push(rows[i][0]);
+    }
+    for (let i = 0; i < asks.length; i++) {
+      $("#acp").append(part("p", "", "☐ " + asks[i]));
+    }
+
+    const quote = checkQuote(ai.quote, source);
+    if (quote) {
+      acpTitle("答えと物語の言葉から");
+      $("#acp").append(part("p", "acp-quote", "「" + quote + "」"));
+    }
+
+    acpTitle("署名（任意）");
+    $("#acp").append(part("p", "acp-sign", "本人　　　　　　　　　　　　　　　　日付"));
+    $("#acp").append(part("p", "acp-sign", "託したい人　　　　　　　　　　　　　続柄　　　　　　日付"));
+    $("#acp").append(part("p", "acp-basis", "読んで話し合ったことの記録です。法的な効力はありません。"));
+
+    $("#acp-tools").show();
+    document.getElementById("acp").scrollIntoView({ behavior: "smooth" });
+  }
+
+  // 「ACP文書の草案をつくる」を押したら、しずくに聞く
+  $("#make-acp").on("click", function () {
+    if (unsaved || !savedNote) {
+      alert("先に「保存する」を押してください。保存した内容から草案をつくります。");
+      return;
+    }
+    const note = savedNote;
+    const s = note.story || {};
+    const source = [s.a1, s.text1, s.a2, s.text2, s.a3, s.text3].filter(Boolean).join("\n");
+    if (!s.text1 && !s.text2 && !s.text3) {
+      alert("先に「人生の物語」を、ひとつ紡いでください。");
+      return;
+    }
+    if ($("#acp").text() != "" && !confirm("いまの草案は、新しいものに変わります。つくり直しますか？")) return;
+
+    const chips = [].concat(s.values1 || [], s.values2 || [], s.values3 || []);
+    $("#make-acp").prop("disabled", true).text("しずくが草案を書いています...");
+
+    $.ajax({
+      url: claudeUrl,
+      type: "post",
+      contentType: "application/json",
+      headers: {
+        "x-api-key": claudeKey,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      data: JSON.stringify({
+        model: model,
+        max_tokens: 8000,
+        system: shizukuAcp,
+        messages: [ { role: "user", content: "答えと物語：\n" + source + "\n\n札：" + chips.join("、") } ]
+      })
+    }).done(function (data) {
+      if (!savedNote) return;                       // 待っているあいだにログアウトしたら、出さない
+      let text = "";
+      for (let i = 0; i < data.content.length; i++) {
+        if (data.content[i].type == "text") text = data.content[i].text;
+      }
+      let ai;
+      try {
+        ai = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
+      } catch (e) {
+        alert("草案をうまく受け取れませんでした。もう一度押してください。");
+        return;
+      }
+      showAcp(note, ai, source);
+    }).fail(function (xhr) {
+      console.log(xhr.responseText);
+      alert("しずくとつながれませんでした。もう少し待って、もう一度試してください。");
+    }).always(function () {
+      $("#make-acp").prop("disabled", false).text("📄 ACP文書の草案をつくる");
+    });
+  });
+
+  // 「草案をPDFにする」：草案だけを印刷する
+  const pageTitle = document.title;
+  $("#print-acp").on("click", function () {
+    $("body").addClass("print-acp");      // 草案だけ出す、という目じるし（CSS が使う）
+    document.title = "ACP文書草案";        // PDF のファイル名になる
+    window.print();
+  });
+  window.addEventListener("afterprint", function () {
+    $("body").removeClass("print-acp");
+    document.title = pageTitle;
   });
 
   // ④ 印刷ボタン：画面を印刷する

@@ -1329,7 +1329,6 @@ $("#make-story").prop("disabled", true).text("しずくが紡いでいます..."
     $("#acp").append(part("p", "", m.proxy || "まだ書いていません"));
 
     acpTitle("大切にしていること", "ai");
-    const chips = [].concat(s.values1 || [], s.values2 || [], s.values3 || []);
     const chips = chipsOf(s);
     const made = Array.isArray(ai.values) ? ai.values : [];
     if (chips.length == 0) $("#acp").append(part("p", "", "まだ札がありません"));

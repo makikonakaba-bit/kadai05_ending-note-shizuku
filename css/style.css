@@ -718,3 +718,23 @@ input[type="text"]:focus, textarea:focus {
   background: #fff0b8;
   box-shadow: 0 0 0 2px #d4a017;
 }
+
+/* ===== 紙の余白（印刷・PDF） ===== */
+@page {
+  size: A4;
+  margin: 0;                         /* 余白は、下の #show-area でつける */
+}
+@media print {
+  body, body.print-acp { max-width: none; margin: 0; padding: 0; }
+  #show-area {                       /* ブラウザの設定が「余白なし」でも、どのページにも余白をつける */
+    padding: 16mm 18mm !important;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    border-radius: 0;
+  }
+  body:not(.print-acp) header { padding: 16mm 18mm 0; margin: 0; }
+  #acp h2, #acp h3 { break-after: avoid; }   /* 見出しだけが、ページの終わりに残らないように */
+  .acp-sign, .acp-blank { break-inside: avoid; }
+  body.print-acp #book-note { display: none !important; }   /* 草案のPDFには、草案だけを出す */
+  body.print-acp #acp-area { display: block !important; }
+}

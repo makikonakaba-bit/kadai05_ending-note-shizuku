@@ -584,3 +584,24 @@ color: #1f5fa8; /* しずくの問いは青 */
   opacity: 0.5;
   text-decoration: line-through;
 }
+
+
+/* ===== 相談窓口 ===== */
+#support {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 200;                    /* 呼吸の画面より手前 */
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(26, 43, 76, 0.5);   /* うしろを、うす暗く */
+}
+.support-box {
+  background: #fff;
+  border-radius: 14px;
+  padding: 20px 24px;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow: auto;                  /* 字が大きいときは、箱の中でスクロール */
+}

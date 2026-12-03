@@ -51,6 +51,20 @@
   <p>ゆっくり吸って、<br>ながく吐いてみましょう。</p>
   <button id="breath-skip">すぐに始める</button>
 </div>
+
+<!-- 相談窓口（つらい言葉があったときだけ出す） -->
+<div id="support" class="no-print" role="dialog" aria-label="相談窓口">
+  <div class="support-box">
+    <h2>ひとりで抱えないでください</h2>
+    <p>もし、いま、つらい気持ちがあれば、話を聴いてくれる窓口があります。身近な人に話しても大丈夫です。</p>
+    <p>よりそいホットライン<br><a href="tel:0120279338">0120-279-338</a></p>
+    <p>#いのちSOS<br><a href="tel:0120061338">0120-061-338</a></p>
+    <p><a href="https://www.mhlw.go.jp/mamorouyokokoro/" target="_blank" rel="noopener">ほかの窓口と受付時間を見る（厚生労働省）</a></p>
+    <p>いますぐ命の危険があるときは、<a href="tel:119">119</a> へ。</p>
+    <button id="support-close">もどる</button>
+  </div>
+</div>
+
 <!-- エンディングノートを書く場所（人生の物語と、ノート） -->
 <!-- class="note-only" は、「ノート」を開いているときだけ出すもの -->
 <div id="note-area" class="no-print">
@@ -1048,6 +1062,27 @@ function addBubble(who, text) {
   $("#talk").append($("<p>").addClass(cls).text(text));
 }
 
+// ===== 相談窓口 =====
+const hardWords = ["死にたい", "しにたい", "自殺したい", "命を絶ちたい", "消えてしまいたい", "消えたい", "生きていたくない", "自分を傷つけたい"];
+
+// つらい言葉が入っていたら、相談窓口を出す道具（どこにも送らない）
+function checkSupport(text) {
+  if (hardWords.some(w => text.includes(w))) {     // 1つでも入っていたら
+    if (rec) rec.abort();                          // マイクを止める
+    $("#support").css("display", "flex");          // 窓口を出す
+    $("#support-close").focus();
+  }
+}
+
+// 書く欄からはなれたとき、その欄を見る
+$("#note-area").on("change", "textarea", function () {
+  checkSupport($(this).val());
+});
+
+$("#support-close").on("click", function () {
+  $("#support").hide();
+});
+
 // ===== しずくに聞く道具：会話の箱を全部送って、しずくの返事（問い）をもらう =====
 function askShizuku() {
   $(".listen, #send-reply").prop("disabled", true);      // 返事を待つあいだ、ボタンを押せないようにする
@@ -1139,6 +1174,7 @@ function askShizuku() {
     }
     talk.push({ role: "user", content: text });     // わたしの返事を、会話の箱に足す
     addBubble("user", text);                        // わたしの吹き出しを出す
+    checkSupport(text);
     $("#reply").val("");                            // 返事の欄を空にして、次に備える
     askShizuku();                                   // しずくに聞く
   });

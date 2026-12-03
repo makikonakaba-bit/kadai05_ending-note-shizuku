@@ -696,6 +696,30 @@
         }
       });
 
+      // 章の見出しに「✏ なおす」を付ける
+      const catOf = {                              // 章の名前と、開く場所
+        "人生の物語": "story",
+        "大切にしたいこと": "values",
+        "医療・介護": "medical",
+        "お金・財産": "money",
+        "葬儀・お墓": "funeral",
+        "大切な人へ": "message"
+      };
+      $("#output h3").each(function () {
+        const cat = catOf[$(this).text()];         // この章は、どこで書くか
+        const btn = $("<button>").addClass("mic no-print").text("✏ なおす");
+        btn.on("click", function () {
+          if (cat == "story") {
+            showPlace("story");                    // 物語の画面へ
+          } else {
+            showPlace("note");                     // ノートの画面へ
+            showCat(cat);                          // その分野を開く
+          }
+          window.scrollTo(0, 0);                   // いちばん上から見せる
+        });
+        $(this).append(" ", btn);                  // 見出しの横に置く
+      });
+
       // --- 書く欄にも戻しておく（続きを書けるように） ---
       $("#values-cherish").val(values.cherish);
       $("#values-joy").val(values.joy);

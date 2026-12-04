@@ -561,7 +561,7 @@
   }
 
   // 読む場所に、物語を1つ足す道具（題・物語・価値観の札）
-  function addStory(title, text, values) {
+    function addStory(title, text, values, notes) {
     if (!text) return;                                         // 物語がなければ、とばす
     $("#output").append($("<h4>").text(title));
     $("#output").append($("<p>").addClass("story-text").text(text));
@@ -571,8 +571,17 @@
     }
 
     const box = $("<div>");                                    // 札を入れる箱
-    for (let i = 0; i < values.length; i++) {
-      box.append($("<span>").addClass("value").text(values[i]));
+     for (let i = 0; i < values.length; i++) {
+      const note = notes[i] || {};
+      if (note.text) {                                         // 気づきの文があるとき
+        const one = $("<div>").addClass("insight");
+        one.append($("<p>").addClass("insight-title").text("◆ " + values[i]));
+        if (note.quote) one.append($("<p>").addClass("insight-quote").text("「" + note.quote + "」"));
+        one.append($("<p>").text(note.text));
+        box.append(one);
+      } else {
+        box.append($("<span>").addClass("value").text(values[i]));
+      }
     }
     $("#output").append(box);
   }
@@ -750,10 +759,9 @@
            $("#output").append($("<p>").text(note.uname + "　" + note.datetime));
 
       $("#output").append($("<h3>").text("人生の物語"));
-            addStory("① いきいきしていたころ", story.text1, pickValues(story.values1, story.checks1));
-      addStory("② 一枚の写真", story.text2, pickValues(story.values2, story.checks2));
-      addStory("③ " + (story.card || "手わたしたいこと"), story.text3, pickValues(story.values3, story.checks3));
-
+      addStory("① いきいきしていたころ", story.text1, pickValues(story.values1, story.checks1), pickValues(story.notes1, story.checks1));
+      addStory("② 一枚の写真", story.text2, pickValues(story.values2, story.checks2), pickValues(story.notes2, story.checks2));
+      addStory("③ " + (story.card || "手わたしたいこと"), story.text3, pickValues(story.values3, story.checks3), pickValues(story.notes3, story.checks3));
       $("#output").append($("<h3>").text("大切にしたいこと"));
       addItem("大切にしてきたこと", values.cherish);
       addItem("好きなこと・楽しみ", values.joy);
@@ -981,7 +989,7 @@ const shizukuTalk =
 const shizukuRole =
 "あなたは「しずく」です。エンディングノートを書く人と、聴き手しずくの対話を読みます。" +
 "次の2つを返してください。" +
-"story：対話に出た本人の言葉、場面、感覚をできるだけそのまま使い、本人の一人称（わたし）で、400字までの小さな物語にしてください。話が短いときは、物語も短くしてください。評価や教訓のまとめはせず、最後は情景で静かに終えてください。対話にないことは足さないでください。" +
+"story：対話に出た本人の言葉、場面、感覚をできるだけそのまま使い、本人の一人称（わたし）で、800字までの小さな物語にしてください。本人の話し方、言い直し、ためらいも残し、整えすぎないでください。話が短いときは、物語も短くしてください。字数のために言いかえてくり返さないでください。評価や教訓のまとめはせず、最後は情景で静かに終えてください。対話にないことは足さないでください。" +
 "values：本人が大切にしているのかもしれないことを、2〜3個。次のニーズの言葉を手がかりにして、その人の話に合う、やわらかい日常の言葉で、15字くらいまでの短いひとことにしてください（例：「だれかとつながっていること」「ひとりで静かにいられる時間」「役に立てたと感じること」）。" +
 "values には「かもしれない」をつけず、「〜こと」「〜時間」のような名詞の形で終えてください。語りにない情報を作らないでください。" +
 "「ニーズ」という言葉や、専門的でかたい言い方は使いません。対話の中に、はっきりした根拠があるものだけを選びます。" +

@@ -942,7 +942,8 @@
   });
 
 //===== しずくの準備　=====
-const model = "claude-haiku-5-5";
+const model = "claude-haiku-5-5";                 // ふだんは、速くて軽い Haiku
+const acpModel = "claude-sonnet-5-5";             // ACPの草案だけは、深く読める Sonnet
 const claudeUrl =  "https://api.anthropic.com/v1/messages"; 
  
 
@@ -1644,7 +1645,7 @@ $(".make-story").on("click", function () {
         "anthropic-dangerous-direct-browser-access": "true"
       },
       data: JSON.stringify({
-        model: model,
+        model: acpModel,                           // ACPの草案だけは、Sonnet で
         max_tokens: 8000,
         system: shizukuAcp,
         messages: [ { role: "user", content: "答えと物語：\n" + source + "\n\n札：" + chips.join("、") } ]

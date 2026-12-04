@@ -28,7 +28,7 @@
   input:focus, textarea:focus {
     outline: none;
     border-color: #1f5fa8;           /* 書いている欄は、青い縁に変わる */
-    background: #fffbea;             /* うすいクリーム色にして、どこを書いているかわかるように */
+    background: #fff;                /* 白のまま。青い縁で、どこを書いているかわかる */
   }
   input:read-only {
     border-color: #ccc;              /* 「書いた人」（書きかえられない欄）は、灰色の縁 */
@@ -39,7 +39,7 @@
     margin-bottom: 16px;     /* 高さは決めずに、中身の分だけのばす */
   }
    body {
-    background: #f6f1e4;             /* 生成り色。白いカードが浮かんで見える */
+    background: #f3f6fa;             /* ごくうすい青みのグレー。白いカードが浮かんで見える */
     color: #1a2b4c;                  /* 文字は、黒に近い紺色 */
     font-family: "BIZ UDPGothic", "Meiryo", sans-serif;   /* UDフォント。読みこめないときはメイリオ */
     font-size: 1rem;                 /* 文字を少し大きく */
@@ -357,7 +357,7 @@ color: #1f5fa8; /* しずくの問いは青 */
   position: relative;
   text-align: center;
   font-size: 0.85rem;
-  color: #6b7a90;
+  color: #4a5263;
   cursor: pointer;
 }
 .step .dot {
@@ -783,3 +783,47 @@ input[type="text"]:focus, textarea:focus {
 /* 太字は、見出しを目立たせるために、ひかえめに */
 .chip.ok, .chip.ok .chip-main, .small-btn.on { font-weight: normal; }
 #breath button { font-family: "BIZ UDPGothic", "Meiryo", sans-serif; }   /* ボタンはゴシック */
+
+/* ===== シニアにやさしく（2026-12-04） ===== */
+/* 押すところは、高さ44px以上 */
+button, .size-btn, #logout, .mic, .think summary { min-height: 44px; }
+
+/* ボタンは丸く横長に、字の間を少しあける */
+button { border-radius: 999px; letter-spacing: 0.05em; padding-left: 22px; padding-right: 22px; }
+.place-btn { border-radius: 0; }                       /* タブは下線のまま */
+.insight-buttons button, .chip button { padding-left: 14px; padding-right: 14px; }
+
+/* いちばん上は白い帯に、からし色の線を1本 */
+header {
+  background: #fff;
+  border-bottom: 3px solid #d4a017;
+  border-radius: 16px;
+  padding: 12px 18px;
+  margin-bottom: 12px;
+}
+
+/* 道しるべ：数字は明朝体、まだの段も読める濃さ */
+.step .dot { font-family: "BIZ UDPMincho", "Yu Mincho", serif; font-weight: normal; }
+.step { color: #4a5263; }
+.step.now .dot { background: #fff0b8; color: #1a2b4c; }
+
+/* 「小さな問い」「ヒント」は、開けるボタンに見せる */
+.think summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 16px;
+  border: 1px solid #1f5fa8;
+  border-radius: 999px;
+  background: #fff;
+  color: #1f5fa8;
+  cursor: pointer;
+}
+.think summary::after { content: "▼"; font-size: 0.7em; }        /* 押すと開く印 */
+.think[open] summary::after { content: "▲"; }                    /* 開いているときは、閉じる印 */
+.think[open] summary { background: #eef4fb; }
+
+/* 書く欄：白、角を丸く、案内はうすく（クリーム色は物語だけ） */
+input[type="text"], textarea { background: #fff; border-radius: 12px; }
+textarea::placeholder, input::placeholder { color: #6b6b6b; }
+.story-box textarea:read-only { background: #fffaf0; }

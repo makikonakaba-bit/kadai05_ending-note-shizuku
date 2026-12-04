@@ -22,7 +22,6 @@
   </div>
   <!-- 字の大きさを選ぶ場所 -->
   <div class="size-area no-print">
-    <span>字</span>
     <button class="size-btn" data-size="18">ふつう</button>
     <button class="size-btn" data-size="22">大きめ</button>
     <button class="size-btn" data-size="26">とても大きい</button>
@@ -38,9 +37,9 @@
 
 <!-- 場所をえらぶ帯：話す・書く・読む・渡す -->
 <nav id="places" class="no-print">
-  <button class="place-btn" data-place="story">💬 話す</button>
-  <button class="place-btn" data-place="note">✏️ 書く</button>
-  <button class="place-btn" data-place="book">📖 読む・渡す</button>
+  <button class="place-btn" data-place="story">話す</button>
+  <button class="place-btn" data-place="note">書く</button>
+  <button class="place-btn" data-place="book">読む・渡す</button>
 </nav>
 
 <!-- ひと呼吸の画面（ふだんは、かくしておく） -->
@@ -76,11 +75,11 @@
  <!-- 分野のボタン：data-cat に、出したいかたまりの名前を書いておく -->
   <p class="cat-guide note-only">書きたい分野を、えらんでください</p>
   <div class="cat-buttons note-only">
-    <button class="cat-btn" data-cat="values">🌱 大切にしたいこと</button>
-    <button class="cat-btn" data-cat="medical">🩺 医療・介護</button>
-    <button class="cat-btn" data-cat="money">👛 お金・財産</button>
-    <button class="cat-btn" data-cat="funeral">🕊️ 葬儀・お墓</button>
-    <button class="cat-btn" data-cat="message">💌 大切な人へ</button>
+    <button class="cat-btn" data-cat="values">大切にしたいこと</button>
+    <button class="cat-btn" data-cat="medical">医療・介護</button>
+    <button class="cat-btn" data-cat="money">お金・財産</button>
+    <button class="cat-btn" data-cat="funeral">葬儀・お墓</button>
+    <button class="cat-btn" data-cat="message">大切な人へ</button>
   </div>
 
   <!--⓪ 人生の物語 （しずくと対話する）：三つの問いに、ひとつずつ答えて、しずくと話す -->
@@ -95,23 +94,23 @@
 
     <!-- 道すじ：いまどこにいるかを見せる。丸を押すと、その問いへ行ける -->
     <ol class="steps">
-      <li class="step" data-step="1"><span class="dot">✨</span>いきいき</li>
-      <li class="step" data-step="2"><span class="dot">📷</span>一枚の写真</li>
-      <li class="step" data-step="3"><span class="dot">🎁</span>手わたしたいこと</li>
-      <li class="step" data-step="4"><span class="dot">📒</span>ノート</li>
+      <li class="step" data-step="1"><span class="dot">1</span>いきいき</li>
+      <li class="step" data-step="2"><span class="dot">2</span>一枚の写真</li>
+      <li class="step" data-step="3"><span class="dot">3</span>手わたす</li>
+      <li class="step" data-step="4"><span class="dot">4</span>ノート</li>
     </ol>
 
     <!-- 問い① -->
     <div class="q-block" id="q-block-1">
       <label id="q-label-1">① いちばん、いきいきしていたのは？</label>
-      <details class="think small-q" data-q="1"><summary>💡 小さな問い</summary><div class="small-list"></div></details>
+      <details class="think small-q" data-q="1"><summary>小さな問い</summary><div class="small-list"></div></details>
       <div class="talk" id="talk-1" aria-live="polite"></div>
       <p class="hint reply-hint" id="reply-hint-1"></p>
       <textarea id="story-a1" aria-labelledby="q-label-1"></textarea>
       <button class="mic" data-target="story-a1">🎤 話して入れる</button>
       <div class="talk-buttons">
         <button class="send" data-q="1"><span class="drop">💧</span> しずくに送る</button>
-        <button class="make-story" data-q="1">📖 ここまでで物語を紡ぐ</button>
+        <button class="make-story" data-q="1">ここまでで物語を紡ぐ</button>
       </div>
 
       <div class="story-box" id="result-1">
@@ -126,14 +125,14 @@
     <!-- 問い② -->
     <div class="q-block" id="q-block-2">
       <label id="q-label-2">② 一枚だけ、写真を選ぶなら？</label>
-      <details class="think small-q" data-q="2"><summary>💡 小さな問い</summary><div class="small-list"></div></details>
+      <details class="think small-q" data-q="2"><summary>小さな問い</summary><div class="small-list"></div></details>
       <div class="talk" id="talk-2" aria-live="polite"></div>
       <p class="hint reply-hint" id="reply-hint-2"></p>
       <textarea id="story-a2" aria-labelledby="q-label-2"></textarea>
       <button class="mic" data-target="story-a2">🎤 話して入れる</button>
       <div class="talk-buttons">
         <button class="send" data-q="2"><span class="drop">💧</span> しずくに送る</button>
-        <button class="make-story" data-q="2">📖 ここまでで物語を紡ぐ</button>
+        <button class="make-story" data-q="2">ここまでで物語を紡ぐ</button>
       </div>
 
       <div class="story-box" id="result-2">
@@ -154,14 +153,14 @@
         <label><input type="radio" name="q3card" value="担ってきた役割で、いちばん大切だったのは何だと思いますか？"> 担ってきた役割で、いちばん大切だったのは何だと思いますか？</label>
         <label><input type="radio" name="q3card" value="受け渡したいもの・ことは、ありますか？"> 受け渡したいもの・ことは、ありますか？</label>
       </div>
-      <div><details class="think small-q" data-q="3"><summary>💡 小さな問い</summary><div class="small-list"></div></details></div>
+      <div><details class="think small-q" data-q="3"><summary>小さな問い</summary><div class="small-list"></div></details></div>
       <div class="talk" id="talk-3" aria-live="polite"></div>
       <p class="hint reply-hint" id="reply-hint-3"></p>
       <textarea id="story-a3" aria-labelledby="q-label-3"></textarea>
       <button class="mic" data-target="story-a3">🎤 話して入れる</button>
       <div class="talk-buttons">
         <button class="send" data-q="3"><span class="drop">💧</span> しずくに送る</button>
-        <button class="make-story" data-q="3">📖 ここまでで物語を紡ぐ</button>
+        <button class="make-story" data-q="3">ここまでで物語を紡ぐ</button>
       </div>
 
       <div class="story-box" id="result-3">
@@ -170,14 +169,14 @@
         <p class="hint">しずくが受け取った、大切なもの。合えば押してください</p>
         <div id="story-values-3"></div>
       </div>
-      <button class="next-step" data-next="4">📒 エンディングノートへ →</button>
+      <button class="next-step" data-next="4">エンディングノートへ →</button>
     </div>
 
     <!-- 📒 ノートへ：三つの物語のあとに、ノートの各分野へ進む入り口 -->
     <div class="q-block" id="q-block-4">
       <p class="note-door">三つの物語が、そろいました。<br>ここからは、ノートの各分野に、ひとつずつ書きとめていきましょう。</p>
       <p class="reading-note" id="reading-count"></p>
-      <button id="go-note">📒 ノートを書きはじめる（大切にしたいこと）</button>
+      <button id="go-note">ノートを書きはじめる（大切にしたいこと）</button>
     </div>
 
   </div>
@@ -188,7 +187,7 @@
   <div class="cat" id="cat-values">
     <label for="values-cherish">大切にしてきたこと</label>
     <details class="think">
-      <summary>💡 ヒント</summary>
+      <summary>ヒント</summary>
       <ul>
         <li>人生でいちばん大切にしてきたことは何ですか？</li>
         <li>家族や周りの人に、受けついでほしい想いはありますか？</li>
@@ -200,7 +199,7 @@
     <button id="copy-values">しずくが受け取った言葉を入れる</button>
     <label for="values-joy">好きなこと・楽しみ</label>
     <details class="think">
-      <summary>💡 ヒント</summary>
+      <summary>ヒント</summary>
       <ul>
         <li>毎日の中で、ほっとするのはどんなときですか？</li>
         <li>長く続けてきた趣味や、地域・仕事のつながりはありますか？</li>
@@ -212,7 +211,7 @@
 
     <label for="values-future">これからやりたいこと</label>
     <details class="think">
-      <summary>💡 ヒント</summary>
+      <summary>ヒント</summary>
       <ul>
         <li>元気なうちに、会っておきたい人や行きたい場所はありますか？</li>
         <li>家族と話しておきたいことはありますか？</li>
@@ -228,7 +227,7 @@
        <label>延命措置について</label>
     <p class="hint">心肺蘇生、人工呼吸器、胃ろうなど、命を長らえるための治療</p>
     <details class="think">
-      <summary>💡 ヒント</summary>
+      <summary>ヒント</summary>
       <ul>
         <li>回復の見込みが低いとき、命を延ばす治療を続けることをどう感じますか？</li>
         <li>痛みをやわらげることと、命を延ばすことのどちらを大切にしたいですか？</li>
@@ -246,7 +245,7 @@
 
     <label>病名や余命を知りたいか</label>
     <details class="think">
-      <summary>💡 ヒント</summary>
+      <summary>ヒント</summary>
       <ul>
         <li>痛みをできるだけ取ることと、意識をはっきり保つことのどちらを大切にしたいですか？</li>
         <li>知ったうえで、やっておきたいことはありますか？</li>
@@ -264,7 +263,7 @@
 
     <label for="medical-careplace">介護を受けたい場所</label>
     <details class="think">
-      <summary>💡 ヒント</summary>
+      <summary>ヒント</summary>
       <ul>
         <li>自宅・施設・病院のどこなら、心も体も安心できそうですか？</li>
         <li>そこで、だれとどう過ごしたいですか？</li>
@@ -276,7 +275,7 @@
 
     <label for="medical-place">最期を迎えたい場所</label>
     <details class="think">
-      <summary>💡 ヒント</summary>
+      <summary>ヒント</summary>
       <ul>
         <li>最期の時間を、どこで過ごしたいですか？</li>
         <li>そう思うのは、どんな経験や気持ちがあるからですか？</li>
@@ -288,7 +287,7 @@
 
     <label for="medical-proxy">自分で決められないとき、代わりに決めてほしい人</label>
     <details class="think">
-      <summary>💡 ヒント</summary>
+      <summary>ヒント</summary>
       <ul>
         <li>自分で決められなくなったとき、だれに任せたいですか？</li>
         <li>その人を選んだ理由は何ですか？</li>
@@ -305,7 +304,7 @@
 
     <label for="money-bank">使っている銀行や保険の会社名</label>
     <details class="think">
-      <summary>💡 ヒント</summary>
+      <summary>ヒント</summary>
       <ul>
         <li>家族がまだ知らない口座や保険はありますか？</li>
         <li>税金・保険料・光熱費は、どの方法で払っていますか？（引き落とし・カードなど）</li>
@@ -317,7 +316,7 @@
 
     <label for="money-papers">大切な書類の置き場所</label>
     <details class="think">
-      <summary>💡 ヒント</summary>
+      <summary>ヒント</summary>
       <ul>
         <li>通帳・印鑑・権利書・鍵などの置き場所を、家族は知っていますか？</li>
         <li>スマホやパソコンの開け方は、だれに伝えてありますか？（ここには書かないでください）</li>
@@ -329,7 +328,7 @@
 
     <label for="money-will">遺言書があるか、どこにあるか</label>
     <details class="think">
-      <summary>💡 ヒント</summary>
+      <summary>ヒント</summary>
       <ul>
         <li>遺言書を書こうと思った、あるいは書いていないのはなぜですか？</li>
         <li>家族や親族のあいだで、心配なことはありますか？</li>
@@ -344,7 +343,7 @@
   <div class="cat" id="cat-funeral">
     <label for="funeral-style">葬儀の形</label>
     <details class="think">
-      <summary>💡 ヒント</summary>
+      <summary>ヒント</summary>
       <ul>
         <li>どんな雰囲気のお別れがよいですか？（家族葬・音楽葬・宗教の儀式など）</li>
         <li>お別れを通して、伝えたい想いはありますか？</li>
@@ -356,7 +355,7 @@
 
     <label for="funeral-notify">知らせてほしい人</label>
     <details class="think">
-      <summary>💡 ヒント</summary>
+      <summary>ヒント</summary>
       <ul>
         <li>亡くなったとき、必ず連絡してほしい人はだれですか？</li>
         <li>趣味・地域・仕事のつながりで、伝えてほしいグループはありますか？</li>
@@ -368,7 +367,7 @@
 
     <label for="funeral-grave">お墓や供養のこと</label>
     <details class="think">
-      <summary>💡 ヒント</summary>
+      <summary>ヒント</summary>
       <ul>
         <li>お墓・納骨・散骨など、希望する形はありますか？</li>
         <li>故郷やゆかりの土地など、思いを寄せる場所はありますか？</li>
@@ -383,7 +382,7 @@
   <div class="cat" id="cat-message">
     <label for="message">大切な人へのメッセージ</label>
     <details class="think">
-      <summary>💡 ヒント</summary>
+      <summary>ヒント</summary>
       <ul>
         <li>だれに、どんなことを伝えておきたいですか？</li>
         <li>ありがとう、ごめんね、と言いたい人はいますか？</li>
@@ -422,7 +421,7 @@
     <div id="acp"></div>
     <div id="acp-tools" class="no-print">
       <p class="hint">「修正する」を押すと、点線の文を書きなおせます。</p>
-      <button id="acp-edit" class="mic">✏️ 修正する</button>
+      <button id="acp-edit" class="mic">修正する</button>
       <button id="acp-ok" class="mic">修正を保存する</button>
       <button id="acp-no" class="mic">キャンセル</button>
       <button id="print-acp">草案をPDFにする</button>
@@ -605,7 +604,7 @@
     loaded = false;                                // 次に読みこむとき、書きかけをもどす
     waiting = false;
     dropBack(".send", "しずくに送る");
-    $(".make-story").prop("disabled", false).text("📖 ここまでで物語を紡ぐ");
+    $(".make-story").prop("disabled", false).text("ここまでで物語を紡ぐ");
     storyValues = { 1: [], 2: [], 3: [] };         // 札の箱を空に
         storyChecks = { 1: [], 2: [], 3: [] };         // 札の答えも空に
     drawTalk(1);                                   // 吹き出しを消す
@@ -624,6 +623,12 @@
   $(".mic").each(function () {
     const target = $("#" + $(this).attr("data-target"));  // この🎤が入れる欄
     $(this).insertBefore(target);                        // その欄のすぐ上へ引っ越し
+  });
+
+  // マイクのある欄には、うすい案内を出す
+  $(".mic[data-target]").each(function () {
+    const box = $("#" + $(this).attr("data-target"));
+    if (!box.attr("placeholder")) box.attr("placeholder", "ここに書くか、🎤で話してください");
   });
 
   // 項目名・ヒント・マイクを、同じ行にまとめる
@@ -693,7 +698,7 @@
       rec = null;                                      // からっぽにもどす
     };
 
-    btn.addClass("listening").text("🔴 止める");       // 聞いているあいだは「止める」にする
+    btn.addClass("listening").text("■ 止める");       // 聞いているあいだは「止める」にする
     rec.start();
   });
 
@@ -778,7 +783,7 @@
         }
       });
 
-      // 章の見出しに「✏️ 修正する」を付ける
+      // 章の見出しに「修正する」を付ける
       const catOf = {                              // 章の名前と、開く場所
         "人生の物語": "story",
         "大切にしたいこと": "values",
@@ -789,7 +794,7 @@
       };
       $("#output h3").each(function () {
         const cat = catOf[$(this).text()];         // この章は、どこで書くか
-        const btn = $("<button>").addClass("mic no-print").text("✏️ 修正する");
+        const btn = $("<button>").addClass("mic no-print").text("修正する");
         btn.on("click", function () {
           if (cat == "story") {
             showPlace("story");                    // 物語の画面へ
@@ -1142,7 +1147,7 @@ $(".next-step").on("click", function () {
   if (next != "4") showBreath();                 // 問いに入る前に、ひと呼吸
 });
 
-// 「📒 ノートを書きはじめる」を押したら、ノートの最初の分野を開く
+// 「ノートを書きはじめる」を押したら、ノートの最初の分野を開く
 $("#go-note").on("click", function () {
   showPlace("note");
   document.querySelector("#places").scrollIntoView({ behavior: "smooth" });
@@ -1182,7 +1187,7 @@ function closeEdit(n) {
 
 for (let n = 1; n <= 3; n++) {                   // 三つの物語に、同じボタンを付ける
   const box = $("#story-text-" + n);
-  const edit = $("<button>").addClass("mic").attr("id", "edit-" + n).text("✏️ 修正する");
+  const edit = $("<button>").addClass("mic").attr("id", "edit-" + n).text("修正する");
   const ok = $("<button>").addClass("mic").attr("id", "edit-ok-" + n).text("修正を保存する");
   const no = $("<button>").addClass("mic").attr("id", "edit-no-" + n).text("キャンセル");
   box.after(edit, ok, no);                       // 物語の欄のすぐ下に置く
@@ -1363,7 +1368,7 @@ $(".send").on("click", function () {
   });
 });
 
-// ===== 📖 ここまでで物語を紡ぐ：会話全体を台本にして、まとめのしずくに送る =====
+// ===== ここまでで物語を紡ぐ：会話全体を台本にして、まとめのしずくに送る =====
 $(".make-story").on("click", function () {
   if (waiting) return;
   const q = $(this).attr("data-q");
@@ -1425,7 +1430,7 @@ $(".make-story").on("click", function () {
     if (talks[q] !== list) return;
     waiting = false;
     $(".send").prop("disabled", false);
-    $(".make-story").prop("disabled", false).removeClass("listening-now").text("📖 ここまでで物語を紡ぐ");
+    $(".make-story").prop("disabled", false).removeClass("listening-now").text("ここまでで物語を紡ぐ");
   });
 });
 
@@ -1478,7 +1483,7 @@ $(".make-story").on("click", function () {
     $("#acp-ok, #acp-no").hide();
   }
 
-  $("#acp-edit").on("click", function () {         // ✏️ 修正する
+  $("#acp-edit").on("click", function () {         // 修正する
     acpEditing = true;
     $("#acp .acp-edit").attr("contenteditable", "true");
     $("#acp-edit").hide();

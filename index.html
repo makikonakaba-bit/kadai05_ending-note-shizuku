@@ -424,10 +424,11 @@
       <button id="acp-edit" class="mic">修正する</button>
       <button id="acp-ok" class="mic">修正を保存する</button>
       <button id="acp-no" class="mic">キャンセル</button>
+      <button id="acp-back" class="mic">いまの草案にもどる</button>
       <button id="print-acp">草案をPDFにする</button>
     </div>
+    <div id="acp-history" class="no-print"></div>
   </div>
-</div>
 
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
 <script type="module">
@@ -447,6 +448,7 @@
   let dbRef;
   let savedNote = null;      
   let acpData = null;                // ACPの草案（保存するもの）
+  let acpHistory = []                 // これまでの草案（新しい順）。気持ちの変化をたどるため
   let acpEditing = false;            // 草案を直している途中かどうか
                     
   // クラウドに保存してあるノート（ACPの草案に使う）
@@ -912,6 +914,7 @@
       restoreStory(1, story.text1, story.values1 || [], story.checks1 || [], story.notes1 || []);
       restoreStory(2, story.text2, story.values2 || [], story.checks2 || [], story.notes2 || []);
       restoreStory(3, story.text3, story.values3 || [], story.checks3 || [], story.notes3 || []);
+      if (!acpEditing) acpHistory = note.acpHistory || [];   // これまでの草案も、もどす
       if (note.acp && !acpEditing){
         acpData = note.acp;
         drawAcp(note);
@@ -980,7 +983,8 @@
       },
 
             message: $("#message").val(),
-            acp: acpData                                // ACPの草案（なければ空）
+            acp: acpData,                               // ACPの草案（なければ空）
+            acpHistory: acpHistory                      // これまでの草案                              // ACPの草案（なければ空）
     };
       set(dbRef, note).then(function () {                         // クラウドに保存できたら
       const now = new Date();
@@ -1191,6 +1195,13 @@ import("./journey-prompt.js").then(function (file) {
   journey = file;
 }).catch(function () {});
 
+// 布置（コンステレーション）の頼み方を読み込む（GitHub には載せないファイル）
+let constellation = null;
+import("./constellation-prompt.js").then(function (file) {
+  constellation = file;
+}).catch(function () {
+  console.log("constellation-prompt.js がありません");
+});
 
 // 本人の言葉の中に、本当にある引用かを確かめる
 function inWords(quote, words) {
@@ -1209,6 +1220,50 @@ function goodItems(items, words) {
   }).slice(0, 5);
 }
 
+// 布置を1回分だけ頼む。うまくいかなければ、left の回数だけやり直す
+function readOneBatch(no, storiesText, left) {
+  const ask = $.ajax({
+    url: claudeUrl,
+    type: "post",
+    contentType: "application/json",
+    timeout: 120000,
+    headers: {
+      "x-api-key": claudeKey,
+      "anthropic-version": "2023-06-01",
+      "anthropic-dangerous-direct-browser-access": "true"
+    },
+    data: JSON.stringify({
+      model: constellation.constellationModel,
+      max_tokens: 2000,
+      messages: [ { role: "user", content: constellation.constellationLetter(storiesText, no, needsList) } ]
+    })
+  });
+  return Promise.resolve(ask).then(function (data) {
+    const text = textOf(data);
+    return JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));   // 読めなければ、ここで失敗になる
+  }).catch(function () {
+    if (left > 0) return readOneBatch(no, storiesText, left - 1);                 // もう一度頼む
+    throw new Error("布置の" + no + "回目がそろいませんでした");
+  });
+}
+
+// 布置を読む：3回分を同時に頼み、3つともそろったら、1つの文にまとめる
+// s：保存した物語（note.story）
+function readConstellation(s) {
+  const parts = [];
+  [1, 2, 3].forEach(function (n) {
+    if (s["text" + n]) parts.push("【物語" + n + "】\n" + s["text" + n]);
+  });
+  const storiesText = parts.join("\n\n");                         // ①②③の物語を、番号つきでつなぐ
+
+  return Promise.all([
+    readOneBatch(1, storiesText, 2),                             // 1回目：現在の配置
+    readOneBatch(2, storiesText, 2),                             // 2回目：揺らぎと沈黙
+    readOneBatch(3, storiesText, 2)                              // 3回目：時間と象徴の線
+  ]).then(function (answers) {
+    return constellation.constellationText(answers);             // 3つの答えを、1枚の報告書にまとめる
+  });
+}
 
 // しずくに、言葉の奥にあるものを読んでもらう（物語ができたあとに呼ぶ）
 function readJourney(q, list, script, story) {
@@ -1682,6 +1737,7 @@ $(".make-story").on("click", function () {
   const shizukuAcp =
   "あなたは「しずく」です。本人の答えと人生の物語を読み、家族や医療者と話し合うための草案を手伝います。決めるためではなく、話し合いのヒントです。" +
   "読んだものに書かれていないことは足しません。診断や治療のすすめはしません。" +
+   "語りに書かれていない続柄や人間関係（母・父・息子・娘・夫・妻など）は、推し量って書きません。人の名前は、語りのとおりに書きます。" +
   "portrait：この人がどんな人に見えるかを、120字くらいで。推測は「〜かもしれません」と書きます。" +
   "values：渡された札ごとに、name（札の言葉をそのまま）と basis（もとになった一文を、そのまま抜き出す）。" +
   "hints：cpr（心肺蘇生）、ventilator（人工呼吸器）、tube（人工栄養）、drip（点滴）の4つ。" +
@@ -1695,10 +1751,27 @@ $(".make-story").on("click", function () {
 
   const hintNames = { cpr: "心肺蘇生（CPR）", ventilator: "人工呼吸器", tube: "人工栄養（胃ろうなど）", drip: "点滴" };
 
+  // いまの日時を「2026/12/5 20:15」の形にする道具
+  function acpTime() {
+    return new Date().toLocaleString("ja-JP", { year: "numeric", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  }
+
+  // いまの草案を写して、履歴のいちばん上に入れる道具
+  // why：なぜ残したか（「つくり直す前」「修正する前」）
+  function keepAcp(why) {
+    if (!acpData) return;                                  // まだ草案がなければ、何もしない
+    const old = JSON.parse(JSON.stringify(acpData));       // 写しをとる（あとで今の草案を直しても、写しは変わらない）
+    old.why = why;
+    old.until = acpTime();                                 // この版が、いつまで使われていたか
+    acpHistory.unshift(old);                               // unshift：いちばん前に入れる（新しい順になる）
+  }
+
   // 草案を空にする道具（ログアウトしたときや、ノートを消したときに使う）
   function clearAcp() {
     $("#acp").empty();
         acpData = null;
+        acpHistory = []
+        $("#acp-history").empty();
         acpEditing = false;
     $("#acp-tools").hide();
   
@@ -1708,6 +1781,7 @@ $(".make-story").on("click", function () {
   function drawAcp(note) {
     const copy = Object.assign({}, note);          // ノートの写しを作り
     copy.story = JSON.parse(acpData.story);        // 物語は、草案を作ったときのものにする
+    copy.acpAt = acpData.at;                       // 作成日は、草案をつくった日時にする
     showAcp(copy, JSON.parse(acpData.ai), acpData.source);
     const edits = acpData.edits || [];
     $("#acp .acp-edit").each(function (i) {
@@ -1716,12 +1790,47 @@ $(".make-story").on("click", function () {
     endAcpEdit();
   }
 
+  // 「これまでの草案」の一覧を出す道具
+  function drawAcpHistory() {
+    const place = $("#acp-history").empty();
+    if (acpHistory.length == 0) return;                  // 履歴がなければ、何も出さない
+    place.append($("<h3>").text("これまでの草案"));
+    acpHistory.forEach(function (old, i) {
+      const label = (old.at || "日時なし") + "につくった草案（" + (old.why || "") + "）";
+      const btn = $("<button>").addClass("mic").text(label);
+      btn.on("click", function () { showOldAcp(old, label); });
+      place.append($("<p>").append(btn));
+    });
+  }
+
+  // 古い草案を、見るだけで開く道具
+  function showOldAcp(old, label) {
+    const copy = Object.assign({}, savedNote);
+    copy.story = JSON.parse(old.story);                  // そのときの物語
+    copy.acpAt = old.at;                                 // そのときの日時（第4段で使う）
+    showAcp(copy, JSON.parse(old.ai), old.source);
+    const edits = old.edits || [];
+    $("#acp .acp-edit").each(function (j) {
+      if (edits[j] !== undefined) $(this).text(edits[j]);   // そのとき直した文
+    });
+    $("#acp").prepend($("<p>").addClass("acp-caution").text("これは、" + label + "です。見るだけで、直すことはできません。"));
+    $("#acp-edit, #acp-ok, #acp-no").hide();             // 古い版は直さない
+    $("#acp-back").show();
+    document.getElementById("acp").scrollIntoView({ behavior: "smooth" });
+  }
+
+  $("#acp-back").on("click", function () {             // いまの草案にもどる
+    drawAcp(savedNote);
+  });
+
   // 読むだけの状態にもどす道具
   function endAcpEdit() {
     acpEditing = false;
     $("#acp .acp-edit").removeAttr("contenteditable");
     $("#acp-edit").show();
     $("#acp-ok, #acp-no").hide();
+    $("#acp-back").hide();                         // いまの草案を見ているので、もどるボタンはいらない
+    drawAcpHistory();                              // 一覧も出しなおす
   }
 
   $("#acp-edit").on("click", function () {         // 修正する
@@ -1735,7 +1844,8 @@ $(".make-story").on("click", function () {
     drawAcp(savedNote);
   });
 
-  $("#acp-ok").on("click", function () {           // 修正を保存する
+   $("#acp-ok").on("click", function () {           // 修正を保存する
+    keepAcp("修正する前");                           // 直す前の草案を、履歴に移す
     acpData.edits = $("#acp .acp-edit").map(function () {
       return $(this).prop("innerText").trim();     // 点線の文を、ひとつずつ集める
     }).get();
@@ -1780,7 +1890,7 @@ $(".make-story").on("click", function () {
     $("#acp").empty();
 
     $("#acp").append(part("h2", "", "わたしの思いを伝え、話し合うための文書（草案）"));
-    $("#acp").append(part("p", "acp-meta", "お名前：" + (note.uname || "") + "　／　作成日：" + new Date().toLocaleDateString("ja-JP")));
+        $("#acp").append(part("p", "acp-meta", "お名前：" + (note.uname || "") + "　／　作成日：" + (note.acpAt || new Date().toLocaleDateString("ja-JP"))));
     $("#acp").append(part("p", "acp-caution", "話し合いのための参考資料です。医療の指示書や、法的な文書ではありません。「AI読み取り」は推測で、まちがうことがあります。本人に確かめてください。「本人記入」とちがうときは、本人記入を大切にします。気持ちは、いつ変わっても大丈夫です。"));
 
     acpTitle("この人について", "ai");
@@ -1871,7 +1981,13 @@ $(".make-story").on("click", function () {
     }
     const note = savedNote;
     const s = note.story || {};
-    const source = [s.a1, s.text1, s.a2, s.text2, s.a3, s.text3].filter(Boolean).join("\n");
+        
+  // 問い・答え・物語を、組にして渡す（問いがないと、答えの意味を取りちがえる）
+    const source = [1, 2, 3].map(function (n) {
+      if (!s["a" + n] && !s["text" + n]) return "";                     // 話していない問いは、入れない
+      const q = n == 3 ? (s.card || "") : questions[n];                 // ③は、えらんだカードの問い
+      return "【問い" + n + "】" + q + "\n答え：" + (s["a" + n] || "") + "\n物語：" + (s["text" + n] || "");
+    }).filter(Boolean).join("\n\n");
     if (!s.text1 && !s.text2 && !s.text3) {
       alert("先に「人生の物語」を、ひとつ紡いでください。");
       return;
@@ -1880,6 +1996,14 @@ $(".make-story").on("click", function () {
 
     const chips = chipsOf(s);
     dropWait("#make-acp", "しずくが草案を書いています...");
+
+    // 先に、物語を重ねて読む（布置）。ファイルがなければ、草案はつくらない
+    if (!constellation) {
+      alert("物語を重ねて読む準備ができていません。");
+      dropBack("#make-acp", "ACP文書の草案をつくる");
+      return;
+    }
+    readConstellation(s).then(function (constText) {
 
     $.ajax({
       url: claudeUrl,
@@ -1893,8 +2017,10 @@ $(".make-story").on("click", function () {
       data: JSON.stringify({
         model: acpModel,                           // ACPの草案だけは、Sonnet で
         max_tokens: 8000,
-        system: shizukuAcp,
-        messages: [ { role: "user", content: "答えと物語：\n" + source + "\n\n札：" + chips.join("、") } ]
+        system: shizukuAcp + "\n" + constellation.constellationRules,   // 布置の使い方のルールを足す
+        messages: [ { role: "user", content: "答えと物語：\n" + source + "\n\n札：" + chips.join("、") +
+          "\n\n【布置の読み取り（内的な根拠として参照してください。推測本文に転記しないこと）】\n" + constText } ]
+
       })
     }).done(function (data) {
       if (!savedNote) return;                       // 待っているあいだにログアウトしたら、出さない
@@ -1909,11 +2035,13 @@ $(".make-story").on("click", function () {
         alert("草案をうまく受け取れませんでした。もう一度押してください。");
         return;
       }
-           acpData = {                                  // 草案を、保存できる形にする
+      keepAcp("つくり直す前");                       // いまの草案を、履歴に移す
+      acpData = {                                  // 草案を、保存できる形にする
         ai: JSON.stringify(ai),
         story: JSON.stringify(s),
         source: source,
-        edits: []
+        edits: [],
+        at: acpTime()                              // つくった日時
       };
       drawAcp(note);
       document.getElementById("acp").scrollIntoView({ behavior: "smooth" });
@@ -1923,8 +2051,13 @@ $(".make-story").on("click", function () {
       alert("しずくとつながれませんでした。もう少し待って、もう一度試してください。");
     }).always(function () {
       dropBack("#make-acp", "ACP文書の草案をつくる");
+      });
+    }).catch(function () {
+      // 3回のうちどれかが、やり直してもそろわなかった
+      alert("物語を重ねて読むところで、うまくいきませんでした。少し待って、もう一度押してください。");
+      dropBack("#make-acp", "ACP文書の草案をつくる");
     });
-  });
+      });
 
   // 「草案をPDFにする」：草案だけを印刷する
   const pageTitle = document.title;

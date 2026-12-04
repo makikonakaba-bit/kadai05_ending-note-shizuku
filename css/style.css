@@ -738,3 +738,15 @@ input[type="text"]:focus, textarea:focus {
   body.print-acp #book-note { display: none !important; }   /* 草案のPDFには、草案だけを出す */
   body.print-acp #acp-area { display: block !important; }
 }
+
+/* ===== 小さな問い ===== */
+.small-btn {
+  display: block;
+  margin: 6px 0;
+  padding: 8px 14px;
+  background: #fff;
+  color: #1a2b4c;
+  border: 1px solid #b7c9de;
+  text-align: left;
+}
+.small-btn.on { background: #e3edf8; border-color: #1f5fa8; font-weight: bold; }

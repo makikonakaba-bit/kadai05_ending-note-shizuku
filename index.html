@@ -83,7 +83,7 @@
     <button class="cat-btn" data-cat="message">💌 大切な人へ</button>
   </div>
 
-  <!--⓪ 人生の物語 （しずくに聴いてもらう）：三つの問いに、ひとつずつ答えて、しずくと話す -->
+  <!--⓪ 人生の物語 （しずくと対話する）：三つの問いに、ひとつずつ答えて、しずくと話す -->
   <div class="cat" id="cat-story">
     <!-- 物語の題字 -->
     <div class="story-door">
@@ -104,9 +104,10 @@
     <!-- 問い① -->
     <div class="q-block" id="q-block-1">
       <label for="story-a1">① いちばん、いきいきしていたのは？</label>
+      <details class="think small-q" data-q="1"><summary>💡 小さな問い</summary><div class="small-list"></div></details>
       <textarea id="story-a1"></textarea>
       <button class="mic" data-target="story-a1">🎤 話して入れる</button>
-      <div><button class="listen" data-q="1"><span class="drop">💧</span> しずくに聴いてもらう</button></div>
+      <div><button class="listen" data-q="1"><span class="drop">💧</span> しずくと対話する</button></div>
 
       <div class="story-box" id="result-1">
         <h4>① いきいきしていたころの物語</h4>
@@ -120,9 +121,10 @@
     <!-- 問い② -->
     <div class="q-block" id="q-block-2">
       <label for="story-a2">② 一枚だけ、写真を選ぶなら？</label>
+      <details class="think small-q" data-q="2"><summary>💡 小さな問い</summary><div class="small-list"></div></details>
       <textarea id="story-a2"></textarea>
       <button class="mic" data-target="story-a2">🎤 話して入れる</button>
-      <div><button class="listen" data-q="2"><span class="drop">💧</span> しずくに聴いてもらう</button></div>
+      <div><button class="listen" data-q="2"><span class="drop">💧</span> しずくと対話する</button></div>
 
       <div class="story-box" id="result-2">
         <h4>② 一枚の写真の物語</h4>
@@ -142,9 +144,10 @@
         <label><input type="radio" name="q3card" value="担ってきた役割で、いちばん大切だったのは何だと思いますか？"> 担ってきた役割で、いちばん大切だったのは何だと思いますか？</label>
         <label><input type="radio" name="q3card" value="受け渡したいもの・ことは、ありますか？"> 受け渡したいもの・ことは、ありますか？</label>
       </div>
+      <div><details class="think small-q" data-q="3"><summary>💡 小さな問い</summary><div class="small-list"></div></details></div>
       <textarea id="story-a3"></textarea>
       <button class="mic" data-target="story-a3">🎤 話して入れる</button>
-      <div><button class="listen" data-q="3"><span class="drop">💧</span> しずくに聴いてもらう</button></div>
+      <div><button class="listen" data-q="3"><span class="drop">💧</span> しずくと対話する</button></div>
 
       <div class="story-box" id="result-3">
         <h4>③ 手わたしたいことの物語</h4>
@@ -601,6 +604,8 @@
     $("#reply-area, .story-box, .next-step").hide();                  // 返事の欄・物語・次へをかくす
     $(".step").removeClass("done");                // 「できた」のしるしをはずす
     $(".q-block").removeClass("made");
+    chosen = { 1: "", 2: "", 3: "" };              // えらんだ小さな問いも、もどす
+    $(".small-q").prop("open", false);
     showStep(1);                                   // ①の問いにもどる
   }
 
@@ -1026,6 +1031,56 @@ const questions = {
   2: "一枚だけ、写真を選ぶなら？"
 };
 
+// ===== 小さな問い：答えたいものをえらんで、しずくとの対話にいかす =====
+let smallQuestions = {};                           // 小さな問い（ファイルがなければ、空のまま動く）
+import("./small-questions.js").then(function (file) {
+  smallQuestions = file.smallQuestions;
+}).catch(function () {
+  $(".small-q").hide();
+});
+let chosen = { 1: "", 2: "", 3: "" };              // えらんだ小さな問い
+
+function bigQuestion(q) {                          // いまの大きな問い（③は、えらんだカード）
+  return q == 3 ? ($("input[name='q3card']:checked").val() || "") : questions[q];
+}
+function smallOf(q) {                              // その大きな問いの、小さな問いのならび
+  return smallQuestions[bigQuestion(q)] || [];
+}
+function drawSmall(q) {
+  const place = $(".small-q[data-q='" + q + "'] .small-list").empty();
+  const list = smallOf(q);
+  if (!list.includes(chosen[q])) chosen[q] = "";   // カードをかえたら、えらび直し
+  if (list.length == 0) place.append($("<p>").addClass("hint").text("先に、カードを一枚えらんでください"));
+  for (let i = 0; i < list.length; i++) {
+    const btn = $("<button>").addClass("small-btn").text(list[i]);
+    btn.toggleClass("on", chosen[q] == list[i]).attr("aria-pressed", chosen[q] == list[i]);
+    btn.on("click", function () {
+      chosen[q] = chosen[q] == list[i] ? "" : list[i];   // もう一度押すと、やめる
+      drawSmall(q);
+    });
+    place.append(btn);
+  }
+}
+function takeSmall(q) {                            // えらんだ問いを取り出して、選択をもどす
+  const words = smallOf(q).includes(chosen[q]) ? chosen[q] : "";
+  chosen[q] = "";
+  drawSmall(q);
+  return words;
+}
+$(".small-q").on("toggle", function () { drawSmall($(this).attr("data-q")); });
+$("input[name='q3card']").on("change", function () { drawSmall(3); });
+
+// しずくへの手紙に、小さな問いを足す
+function talkLetter() {
+  const list = smallOf(topic);
+  if (list.length == 0) return shizukuTalk;
+  return shizukuTalk +
+    "この大きな問いには、次の小さな問いがあります：" + list.join("／") + "。" +
+    "話の流れに合うときだけ、一つを選び、相手の言葉に合わせて短く言いかえて使います。合わないときは使いません。" +
+    "順番に全部聞くことはしません。もう話に出たことは聞きません。「どうして」の問いは、出来事や思いをたずねる形に言いかえます。" +
+    "「小さな問い：」と書いてあるときは、相手が自分で選んだ問いです。その答えを大切に受け取ります。";
+}
+
 // ===== 道すじ：いまの問いだけを見せる =====
 function showStep(n) {
   $(".q-block").hide();                                  // 問いのかたまりを全部かくして
@@ -1172,7 +1227,7 @@ function askShizuku() {
       model: model,
       max_tokens: 1000,
       output_config: { effort: "low" },   // 考えすぎずに、すぐ返事する
-      system: shizukuTalk,                 // 聴き手の手紙
+      system: talkLetter(),                // 聴き手の手紙（小さな問いも入れる）
       messages: talk                       // 会話の箱を、まるごと送る
     })
   }).done(function (data) {
@@ -1195,12 +1250,12 @@ function askShizuku() {
     console.log(xhr.responseText);
     alert("しずくとつながれませんでした。もう少し待って、もう一度試してください。");
   }).always(function () {
-    dropBack(".listen", "しずくに聴いてもらう");         // ボタンをもどす
+    dropBack(".listen", "しずくと対話する");         // ボタンをもどす
     dropBack("#send-reply", "しずくに返事する");
   });
 }
 
-//===== しずくに聴いてもらう =====
+//===== しずくと対話する =====
   // 三つの問いのボタンは、どれも class="listen"。data-q に、何番目の問いかが書いてある
   $(".listen").on("click", function () {
     const q = $(this).attr("data-q");             // 押されたのは、何番目の問いか（"1"・"2"・"3"）
@@ -1228,7 +1283,8 @@ function askShizuku() {
     dropWait(this, "しずくが聴いています...");   // 聴いてもらっているあいだは、ボタンを押せないようにする
     console.log(question, answer);   // 確かめ用：問いと答えをConsoleに出す
 
-    const first = "問い：" + question + "\n答え：" + answer;
+    const small = takeSmall(q);                    // えらんだ小さな問い（なければ空）
+    const first = "問い：" + question + (small ? "\n小さな問い：" + small : "") + "\n答え：" + answer;
     talk = [ { role: "user", content: first } ];   // 新しい会話を始める
     $("#talk").empty();                            // 前の吹き出しを消す
         $("#reply-hint").text("急がなくて大丈夫です。話したいところまで、どうぞ");
@@ -1245,8 +1301,10 @@ function askShizuku() {
     if (text == "") {
       return;                                       // 空なら何もしない
     }
-    talk.push({ role: "user", content: text });     // わたしの返事を、会話の箱に足す
-    addBubble("user", text);                        // わたしの吹き出しを出す
+    const small = takeSmall(topic);                 // えらんだ小さな問い（なければ空）
+    const mine = small ? "小さな問い：" + small + "\n答え：" + text : text;
+    talk.push({ role: "user", content: mine });     // わたしの返事を、会話の箱に足す
+    addBubble("user", mine);                        // わたしの吹き出しを出す
     checkSupport(text);
     $("#reply").val("");                            // 返事の欄を空にして、次に備える
     dropWait("#send-reply", "しずくが聴いています...");

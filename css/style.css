@@ -763,3 +763,23 @@ input[type="text"]:focus, textarea:focus {
 .q-block .mic[data-target] { display: block; margin: 8px 0 6px auto; }   /* 書く欄の右上 */
 .talk-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 .make-story { display: none; }
+
+/* ===== 書体：道具はゴシック、問いと物語は明朝（手紙や本のように） ===== */
+.q-block > label, .q-block > .field-row > label,   /* 大きな問い */
+.story-box textarea,                               /* しずくが紡いだ物語 */
+#output {                                          /* 読む・渡すの一冊 */
+  font-family: "BIZ UDPMincho", "Yu Mincho", serif;
+  letter-spacing: 0.04em;            /* 字と字のあいだを、少しだけあける */
+  line-height: 2;                    /* 行と行のあいだを、ゆったり */
+}
+.q-block > label, .q-block > .field-row > label { font-size: 1.1rem; }
+#output button { font-family: "BIZ UDPGothic", "Meiryo", sans-serif; letter-spacing: normal; line-height: 1.5; }
+
+/* 小さい字も、0.85rem より小さくしない。説明の色は、こくする */
+.size-area, .size-btn, .talk-small, .mark-me, .mark-ai { font-size: 0.85rem; }
+.hint, .talk-small, .acp-basis, .acp-meta { color: #3d4450; }
+.hint { font-size: 0.95rem; }
+
+/* 太字は、見出しを目立たせるために、ひかえめに */
+.chip.ok, .chip.ok .chip-main, .small-btn.on { font-weight: normal; }
+#breath button { font-family: "BIZ UDPGothic", "Meiryo", sans-serif; }   /* ボタンはゴシック */

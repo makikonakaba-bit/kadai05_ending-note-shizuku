@@ -450,12 +450,12 @@ color: #1f5fa8; /* しずくの問いは青 */
 }
 
 /* ===== ボタンの強い・弱い：ひかえめなボタンは、白地に細い枠 ===== */
-#logout, #make-story, #note-area[data-place="story"] #save {
+#logout, .make-story, #note-area[data-place="story"] #save {
   background: #fff;
   color: #1f5fa8;
   border: 1px solid #1f5fa8;
 }
-#make-story:disabled {               /* 待っているあいだは灰色 */
+.make-story:disabled {               /* 待っているあいだは灰色 */
   color: #777;
   border-color: #ccc;
 }
@@ -634,7 +634,7 @@ header h1 { font-size: 1.2rem; flex: 1 1 10em; word-break: keep-all; }   /* 言�
 .size-btn.active { background: #e3edf8; color: #1a2b4c; font-weight: bold; }
 
 /* 2. 濃いボタンは、いちばん押してほしいものだけ */
-#copy-values, #save, .made .listen, .made #send-reply {
+#copy-values, #save, .made .send {
   background: #fff;
   color: #1f5fa8;
   border: 1px solid #1f5fa8;
@@ -750,3 +750,16 @@ input[type="text"]:focus, textarea:focus {
   text-align: left;
 }
 .small-btn.on { background: #e3edf8; border-color: #1f5fa8; font-weight: bold; }
+
+/* ===== しずくとのやりとり（吹き出し） ===== */
+.talk { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+.talk:empty { margin: 0; }
+.talk p { max-width: 82%; margin: 0; padding: 10px 16px; border: none; white-space: pre-wrap; overflow-wrap: anywhere; }
+.talk .talk-me { align-self: flex-end; background: #fff0b8; border-radius: 16px 16px 4px 16px; }
+.talk .talk-shizuku { position: relative; align-self: flex-start; margin-left: 36px; background: #eef4fb; border-radius: 16px 16px 16px 4px; }
+.talk-drop { position: absolute; left: -34px; top: 8px; }
+.talk-small { display: block; font-size: 0.8rem; color: #555; }   /* えらんだ小さな問い */
+.reply-hint:empty { display: none; }
+.q-block .mic[data-target] { display: block; margin: 8px 0 6px auto; }   /* 書く欄の右上 */
+.talk-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.make-story { display: none; }

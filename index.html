@@ -103,11 +103,16 @@
 
     <!-- 問い① -->
     <div class="q-block" id="q-block-1">
-      <label for="story-a1">① いちばん、いきいきしていたのは？</label>
+      <label id="q-label-1">① いちばん、いきいきしていたのは？</label>
       <details class="think small-q" data-q="1"><summary>💡 小さな問い</summary><div class="small-list"></div></details>
-      <textarea id="story-a1"></textarea>
+      <div class="talk" id="talk-1" aria-live="polite"></div>
+      <p class="hint reply-hint" id="reply-hint-1"></p>
+      <textarea id="story-a1" aria-labelledby="q-label-1"></textarea>
       <button class="mic" data-target="story-a1">🎤 話して入れる</button>
-      <div><button class="listen" data-q="1"><span class="drop">💧</span> しずくと対話する</button></div>
+      <div class="talk-buttons">
+        <button class="send" data-q="1"><span class="drop">💧</span> しずくに送る</button>
+        <button class="make-story" data-q="1">📖 ここまでで物語を紡ぐ</button>
+      </div>
 
       <div class="story-box" id="result-1">
         <h4>① いきいきしていたころの物語</h4>
@@ -120,11 +125,16 @@
 
     <!-- 問い② -->
     <div class="q-block" id="q-block-2">
-      <label for="story-a2">② 一枚だけ、写真を選ぶなら？</label>
+      <label id="q-label-2">② 一枚だけ、写真を選ぶなら？</label>
       <details class="think small-q" data-q="2"><summary>💡 小さな問い</summary><div class="small-list"></div></details>
-      <textarea id="story-a2"></textarea>
+      <div class="talk" id="talk-2" aria-live="polite"></div>
+      <p class="hint reply-hint" id="reply-hint-2"></p>
+      <textarea id="story-a2" aria-labelledby="q-label-2"></textarea>
       <button class="mic" data-target="story-a2">🎤 話して入れる</button>
-      <div><button class="listen" data-q="2"><span class="drop">💧</span> しずくと対話する</button></div>
+      <div class="talk-buttons">
+        <button class="send" data-q="2"><span class="drop">💧</span> しずくに送る</button>
+        <button class="make-story" data-q="2">📖 ここまでで物語を紡ぐ</button>
+      </div>
 
       <div class="story-box" id="result-2">
         <h4>② 一枚の写真の物語</h4>
@@ -137,7 +147,7 @@
 
     <!-- 問い③：4枚のカードから1枚えらぶ -->
     <div class="q-block" id="q-block-3">
-      <label>③ 次の4枚から、いちばん心にとまる問いを一枚えらんでください</label>
+      <label id="q-label-3">③ 次の4枚から、いちばん心にとまる問いを一枚えらんでください</label>
       <div class="cards">
         <label><input type="radio" name="q3card" value="これはよかったな、と思えることは何ですか？"> これはよかったな、と思えることは何ですか？</label>
         <label><input type="radio" name="q3card" value="憶えておいてほしいことは、ありますか？"> 憶えておいてほしいことは、ありますか？</label>
@@ -145,9 +155,14 @@
         <label><input type="radio" name="q3card" value="受け渡したいもの・ことは、ありますか？"> 受け渡したいもの・ことは、ありますか？</label>
       </div>
       <div><details class="think small-q" data-q="3"><summary>💡 小さな問い</summary><div class="small-list"></div></details></div>
-      <textarea id="story-a3"></textarea>
+      <div class="talk" id="talk-3" aria-live="polite"></div>
+      <p class="hint reply-hint" id="reply-hint-3"></p>
+      <textarea id="story-a3" aria-labelledby="q-label-3"></textarea>
       <button class="mic" data-target="story-a3">🎤 話して入れる</button>
-      <div><button class="listen" data-q="3"><span class="drop">💧</span> しずくと対話する</button></div>
+      <div class="talk-buttons">
+        <button class="send" data-q="3"><span class="drop">💧</span> しずくに送る</button>
+        <button class="make-story" data-q="3">📖 ここまでで物語を紡ぐ</button>
+      </div>
 
       <div class="story-box" id="result-3">
         <h4>③ 手わたしたいことの物語</h4>
@@ -165,18 +180,6 @@
       <button id="go-note">📒 ノートを書きはじめる（大切にしたいこと）</button>
     </div>
 
-    <!-- しずくとのやりとり（押した問いの中へ、JS で引っこしさせる） -->
-    <div id="talk"></div>
-
-    <!-- しずくへの返事（しずくが問いかけたら出す） -->
-    <div id="reply-area">
-      <p class="hint" id="reply-hint"></p>
-      <label for="reply">💧 しずくへの返事</label>
-      <textarea id="reply"></textarea>
-      <button class="mic" data-target="reply">🎤 話して入れる</button>
-      <div><button id="send-reply"><span class="drop">💧</span> しずくに返事する</button></div>
-      <div><button id="make-story"><span class="drop">💧</span> 物語を紡ぐ</button></div>
-    </div>
   </div>
 
 
@@ -596,12 +599,20 @@
         closeEdit(1);
         closeEdit(2);
         closeEdit(3);
-    talk = [];                                     // 会話の箱を空に
+    talks = { 1: [], 2: [], 3: [] };               // 会話の箱を空に
+    answers = { 1: "", 2: "", 3: "" };             // 最初の答えも空に
+    talkCard = "";
+    loaded = false;                                // 次に読みこむとき、書きかけをもどす
+    waiting = false;
+    dropBack(".send", "しずくに送る");
+    $(".make-story").prop("disabled", false).text("📖 ここまでで物語を紡ぐ");
     storyValues = { 1: [], 2: [], 3: [] };         // 札の箱を空に
         storyChecks = { 1: [], 2: [], 3: [] };         // 札の答えも空に
-    $("#talk").empty();                            // 吹き出しを消す
+    drawTalk(1);                                   // 吹き出しを消す
+    drawTalk(2);
+    drawTalk(3);
     $("#story-values-1, #story-values-2, #story-values-3").empty();   // 札を消す
-    $("#reply-area, .story-box, .next-step").hide();                  // 返事の欄・物語・次へをかくす
+    $(".story-box, .next-step").hide();                  // 物語・次へをかくす
     $(".step").removeClass("done");                // 「できた」のしるしをはずす
     $(".q-block").removeClass("made");
     chosen = { 1: "", 2: "", 3: "" };              // えらんだ小さな問いも、もどす
@@ -815,10 +826,18 @@
       $("#message").val(note.message);
     
       // --- 人生の物語ももどす ---
-      $("#story-a1").val(story.a1);
-      $("#story-a2").val(story.a2);
-      $("#story-a3").val(story.a3);
       $("input[name='q3card'][value='" + story.card + "']").prop("checked", true);
+      for (let q = 1; q <= 3; q++) {
+        if (talks[q].length == 0) {                // 対話の途中でなければ、最初の答えを吹き出しにもどす
+          answers[q] = story["a" + q] || "";
+          if (q == 3) talkCard = story.card || "";
+          drawTalk(q);
+        }
+        if (!loaded && $("#story-a" + q).val() == "") {
+          $("#story-a" + q).val(story["draft" + q] || "");   // まだ送っていない、書きかけ
+        }
+      }
+      loaded = true;
       restoreStory(1, story.text1, story.values1 || [], story.checks1 || []);
       restoreStory(2, story.text2, story.values2 || [], story.checks2 || []);
       restoreStory(3, story.text3, story.values3 || [], story.checks3 || []);
@@ -865,10 +884,13 @@
       },
 
       story:{                          // 人生の物語の荷物
-        a1: $("#story-a1").val(),     // ①の答え
-        a2: $("#story-a2").val(),     // ②の答え
+        a1: answers[1],              // 最初の答え
+        draft1: $("#story-a1").val(), // まだ送っていない、書きかけ
+        a2: answers[2],              // 最初の答え
+        draft2: $("#story-a2").val(), // まだ送っていない、書きかけ
         card: $("input[name='q3card']:checked").val() || "",  // ③の丸い札
-        a3: $("#story-a3").val(),     // ③の答え
+        a3: answers[3],              // 最初の答え
+        draft3: $("#story-a3").val(), // まだ送っていない、書きかけ
         text1: $("#story-text-1").val(),  // ①の物語
         text2: $("#story-text-2").val(),  // ②の物語
         text3: $("#story-text-3").val(),  // ③の物語
@@ -953,8 +975,11 @@ const shizukuRole =
 '形は JSON で {"story": "…", "values": ["…", "…"]} としてください。' +
 "JSONだけを返してください。前後に説明や記号をつけないでください。";
 
-let talk = [];  // しずくとの対話の箱。話すたびにここへ一つずつ足していく
-let topic = 1;  // いま、どの問い（1・2・3）について話しているか
+let talks = { 1: [], 2: [], 3: [] };         // 問いごとの、しずくとの対話の箱
+let answers = { 1: "", 2: "", 3: "" };       // 問いごとの、最初の答え（保存する）
+let talkCard = "";                             // ③の対話で使っているカード
+let loaded = false;                            // 書きかけを、もうもどしたか
+let waiting = false;                           // しずくの返事を待っているか
 let storyValues = { 1: [], 2: [], 3: [] };   // 問いごとの価値観の札（あとで保存に使う）
 let storyChecks = { 1: [], 2: [], 3: [] };   // 札ごとの答え（""・"合う"・"違う"・"自分"）
 
@@ -1068,11 +1093,25 @@ function takeSmall(q) {                            // えらんだ問いを取�
   return words;
 }
 $(".small-q").on("toggle", function () { drawSmall($(this).attr("data-q")); });
-$("input[name='q3card']").on("change", function () { drawSmall(3); });
+$("input[name='q3card']").on("change", function () {
+  if ((talks[3].length > 0 || answers[3] != "") && talkCard != "" && talkCard != $(this).val()) {
+    if (waiting || !confirm("カードをかえると、③の対話は新しく始まります。かえますか？")) {
+      $("input[name='q3card']").each(function () {
+        $(this).prop("checked", $(this).val() == talkCard);   // もとのカードにもどす
+      });
+    } else {
+      talks[3] = [];
+      answers[3] = "";
+      talkCard = "";
+      drawTalk(3);
+    }
+  }
+  drawSmall(3);
+});
 
 // しずくへの手紙に、小さな問いを足す
-function talkLetter() {
-  const list = smallOf(topic);
+function talkLetter(q) {
+  const list = smallOf(q);
   if (list.length == 0) return shizukuTalk;
   return shizukuTalk +
     "この大きな問いには、次の小さな問いがあります：" + list.join("／") + "。" +
@@ -1172,13 +1211,32 @@ for (let n = 1; n <= 3; n++) {                   // 三つの物語に、同じ�
   closeEdit(n);                                  // はじめは、読むだけ
 }
 
-// 吹き出しを一つ足す道具（who が "user" ならわたし、そうでなければしずく）
-function addBubble(who, text) {
-  let cls = "talk-shizuku";
-  if (who == "user") {
-    cls = "talk-me";
+// 一つの問いの、吹き出しを並べなおす道具（自分は右、しずくは左）
+function drawTalk(q) {
+  const place = $("#talk-" + q).empty();
+  let list = talks[q];
+  if (list.length == 0 && answers[q]) {            // 前に保存した答えだけがあるとき
+    list = [ { role: "user", show: answers[q], small: "" } ];
   }
-  $("#talk").append($("<p>").addClass(cls).text(text));
+  for (let i = 0; i < list.length; i++) {
+    const one = list[i];
+    const bubble = $("<p>").text(one.show);
+    if (one.role == "user") {
+      bubble.addClass("talk-me");
+      if (one.small) bubble.prepend($("<span>").addClass("talk-small").text(one.small));
+    } else {
+      bubble.addClass("talk-shizuku").prepend($("<span>").addClass("drop talk-drop").text("💧"));
+    }
+    place.append(bubble);
+  }
+
+  const replies = talks[q].filter(function (one) { return one.role == "assistant"; });
+  const ready = replies.some(function (one) { return one.ready; });
+  $(".make-story[data-q='" + q + "']").toggle(replies.length >= 2 || ready);   // 2回やりとりしたか、合図があれば出す
+  let hint = "";
+  if (replies.length > 0) hint = "急がなくて大丈夫です。話したいところまで、どうぞ";
+  if (ready) hint = "物語に紡げそうです。まだ話したければ、続けてどうぞ";
+  $("#reply-hint-" + q).text(hint);
 }
 
 // ===== 相談窓口 =====
@@ -1210,9 +1268,58 @@ function dropBack(btn, words) {                    // もとにもどす
   $(btn).prop("disabled", false).removeClass("listening-now").html('<span class="drop">💧</span> ' + words);
 }
 
-// ===== しずくに聞く道具：会話の箱を全部送って、しずくの返事（問い）をもらう =====
-function askShizuku() {
-  $(".listen, #send-reply").prop("disabled", true);      // 返事を待つあいだ、ボタンを押せないようにする
+// Claude に送る形にする（送るのは role と content だけ）
+function forClaude(list) {
+  return list.map(function (one) { return { role: one.role, content: one.content }; });
+}
+// 荷物の中から、type が "text"（本当の答え）のものを取り出す
+function textOf(data) {
+  let text = "";
+  for (let i = 0; i < data.content.length; i++) {
+    if (data.content[i].type == "text") text = data.content[i].text;
+  }
+  return text;
+}
+
+// ===== 💧 しずくに送る：最初の答えも、そのあとの返事も、ここから =====
+$(".send").on("click", function () {
+  if (waiting) return;
+  const q = $(this).attr("data-q");                // 何番目の問いか（"1"・"2"・"3"）
+  const box = $("#story-a" + q);
+  const question = bigQuestion(q);
+  if (!question) {
+    alert("4枚のカードから、一枚えらんでください");
+    return;
+  }
+  const text = box.val().trim();
+  if (text == "") {
+    alert("ひとことでも、大丈夫です");
+    return;
+  }
+  if (rec) rec.abort();                            // マイクを止める
+
+  const list = talks[q];                           // この問いの会話の箱
+  const before = answers[q];                       // うまくいかなかったとき、もどすため
+  const smallBefore = chosen[q];
+  if (list.length == 0 && before) {                // 前に保存した答えがあれば、会話の始まりに入れる
+    list.push({ role: "user", show: before, small: "", content: "問い：" + question + "\n答え：" + before });
+  }
+  const small = takeSmall(q);                      // えらんだ小さな問い（なければ空）
+  let content = small ? "小さな問い：" + small + "\n答え：" + text : text;
+  if (list.length == 0) {                          // はじめの一言には、大きな問いもつける
+    content = "問い：" + question + "\n" + (small ? content : "答え：" + text);
+    answers[q] = text;
+    if (q == "3") talkCard = question;
+  }
+  list.push({ role: "user", show: text, small: small, content: content });
+  box.val("");
+  drawTalk(q);
+  checkSupport(text);                              // つらい言葉があれば、窓口を出す
+  unsaved = true;
+
+  waiting = true;
+  $(".make-story").prop("disabled", true);
+  dropWait(".send", "しずくが聴いています...");
 
   $.ajax({
     url: claudeUrl,
@@ -1226,162 +1333,100 @@ function askShizuku() {
     data: JSON.stringify({
       model: model,
       max_tokens: 1000,
-      output_config: { effort: "low" },   // 考えすぎずに、すぐ返事する
-      system: talkLetter(),                // 聴き手の手紙（小さな問いも入れる）
-      messages: talk                       // 会話の箱を、まるごと送る
+      output_config: { effort: "low" },            // 考えすぎずに、すぐ返事する
+      system: talkLetter(q),                       // 聴き手の手紙（小さな問いも入れる）
+      messages: forClaude(list)                    // 会話の箱を、まるごと送る
     })
   }).done(function (data) {
-    let text = "";
-    for (let i = 0; i < data.content.length; i++) {
-      if (data.content[i].type == "text") {
-        text = data.content[i].text;
-      }
+    if (talks[q] !== list) return;                 // 待つあいだにログアウトしたら、出さない
+    let answer = textOf(data);
+    const ready = answer.includes("【紡】");        // 合図があるか
+    answer = answer.replaceAll("【紡】", "").trim();   // 合図は消す
+    list.push({ role: "assistant", show: answer, content: answer, ready: ready });
+    drawTalk(q);
+  }).fail(function (xhr) {
+    console.log(xhr.responseText);
+    if (talks[q] !== list) return;
+    list.pop();                                    // 送れなかった言葉を、書く欄にもどす
+    if (list.length == 0) answers[q] = before;
+    chosen[q] = smallBefore;
+    drawSmall(q);
+    box.val(box.val() == "" ? text : text + "\n" + box.val());
+    drawTalk(q);
+    alert("しずくとつながれませんでした。もう少し待って、もう一度試してください。");
+  }).always(function () {
+    if (talks[q] !== list) return;
+    waiting = false;
+    $(".make-story").prop("disabled", false);
+    dropBack(".send", "しずくに送る");
+  });
+});
+
+// ===== 📖 ここまでで物語を紡ぐ：会話全体を台本にして、まとめのしずくに送る =====
+$(".make-story").on("click", function () {
+  if (waiting) return;
+  const q = $(this).attr("data-q");
+  const list = talks[q];
+  if ($("#story-a" + q).val().trim() != "" && !confirm("まだ送っていない言葉は、物語に入りません。このまま紡ぎますか？")) return;
+  if ($("#story-text-" + q).val() != "" && !confirm("いまの物語と札は、新しいものに変わります。紡ぎなおしますか？")) return;
+
+  let script = "";                                 // 「わたし：…」「しずく：…」の台本にする
+  for (let i = 0; i < list.length; i++) {
+    script += (list[i].role == "user" ? "わたし：" : "しずく：") + list[i].content + "\n";
+  }
+  if (rec) rec.abort();
+  waiting = true;
+  $(".send").prop("disabled", true);
+  dropWait(".make-story", "しずくが紡いでいます...");
+
+  $.ajax({
+    url: claudeUrl,
+    type: "post",
+    contentType: "application/json",
+    headers: {
+      "x-api-key": claudeKey,
+      "anthropic-version": "2023-06-01",
+      "anthropic-dangerous-direct-browser-access": "true"
+    },
+    data: JSON.stringify({
+      model: model,
+      max_tokens: 4000,
+      system: shizukuRole,
+      messages: [ { role: "user", content: script } ]   // 会話全体の台本を送る
+    })
+  }).done(function (data) {
+    if (talks[q] !== list) return;                 // 待つあいだにログアウトしたら、出さない
+    const text = textOf(data);
+    let answer;
+    try {
+      answer = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));   // JSON文字列を、荷物に変える
+    } catch (e) {
+      alert("物語をうまく受け取れませんでした。もう一度押してください。");
+      return;
     }
-    const ready = text.includes("【紡】");              // 合図があるか
-    text = text.replaceAll("【紡】", "").trim();        // 合図は消す
-    talk.push({ role: "assistant", content: text });   // しずくの返事も、会話の箱に足す
-    addBubble("assistant", text);                      // しずくの吹き出しを出す
-    $("#reply-area").show();                           // 返事の欄を出す
-    if (ready) {
-      $("#reply-hint").text("物語に紡げそうです。まだ話したければ、続けてどうぞ");
-    }
+    $("#story-text-" + q).val(answer.story);       // 物語を入れる
+    closeEdit(q);
+    storyValues[q] = answer.values;                // 札を覚えておく（あとで保存に使う）
+    storyChecks[q] = answer.values.map(() => "");  // 新しい札は、まだ確かめていない
+    drawValues(q);
+
+    $("#result-" + q).show();
+    $("#q-block-" + q + " .next-step").show();     // 「次の問いへ →」を出す
+    $("#q-block-" + q).addClass("made");           // 物語ができた目じるし（CSS が使う）
+    $(".step[data-step='" + q + "']").addClass("done");
+    document.getElementById("result-" + q).scrollIntoView({ behavior: "smooth" });
     unsaved = true;
   }).fail(function (xhr) {
     console.log(xhr.responseText);
+    if (talks[q] !== list) return;
     alert("しずくとつながれませんでした。もう少し待って、もう一度試してください。");
   }).always(function () {
-    dropBack(".listen", "しずくと対話する");         // ボタンをもどす
-    dropBack("#send-reply", "しずくに返事する");
+    if (talks[q] !== list) return;
+    waiting = false;
+    $(".send").prop("disabled", false);
+    $(".make-story").prop("disabled", false).removeClass("listening-now").text("📖 ここまでで物語を紡ぐ");
   });
-}
-
-//===== しずくと対話する =====
-  // 三つの問いのボタンは、どれも class="listen"。data-q に、何番目の問いかが書いてある
-  $(".listen").on("click", function () {
-    const q = $(this).attr("data-q");             // 押されたのは、何番目の問いか（"1"・"2"・"3"）
-    const answer = $("#story-a" + q).val();       // その問いの答え
-
-    let question = questions[q];                  // 問いの言葉
-    if (q == "3") {
-      question = $("input[name='q3card']:checked").val();   // ③は、えらんだカードの言葉
-      if (!question) {
-        alert("4枚のカードから、一枚えらんでください");
-        return;
-      }
-    }
-    if (answer == "") {                           // 答えが空なら
-      alert("ひとことでも、大丈夫です");
-      return;   // ここで終わり
-    }
-
-    topic = q;                                    // いま話している問いを覚えておく
-
-    // やりとりの場所（吹き出しと返事の欄）を、いま押したボタンのすぐ下へ引っこしさせる
-    // （問いのかたまりの中に入るので、ほかの問いに移ると、いっしょにかくれる）
-    $("#talk").insertAfter($(this).parent());     // ボタンを包んでいる <div> のすぐ後ろへ
-    $("#reply-area").insertAfter("#talk");
-    dropWait(this, "しずくが聴いています...");   // 聴いてもらっているあいだは、ボタンを押せないようにする
-    console.log(question, answer);   // 確かめ用：問いと答えをConsoleに出す
-
-    const small = takeSmall(q);                    // えらんだ小さな問い（なければ空）
-    const first = "問い：" + question + (small ? "\n小さな問い：" + small : "") + "\n答え：" + answer;
-    talk = [ { role: "user", content: first } ];   // 新しい会話を始める
-    $("#talk").empty();                            // 前の吹き出しを消す
-        $("#reply-hint").text("急がなくて大丈夫です。話したいところまで、どうぞ");
-    addBubble("user", first);                      // わたしの吹き出しを出す
-        checkSupport(answer);                          // つらい言葉があれば、窓口を出す
-    askShizuku();                                  // しずくに聞く
-
-  });
-
-    // ===== 💧 しずくに返事する =====
-  $("#send-reply").on("click", function () {
-    if(rec) rec.abort();
-    const text = $("#reply").val();
-    if (text == "") {
-      return;                                       // 空なら何もしない
-    }
-    const small = takeSmall(topic);                 // えらんだ小さな問い（なければ空）
-    const mine = small ? "小さな問い：" + small + "\n答え：" + text : text;
-    talk.push({ role: "user", content: mine });     // わたしの返事を、会話の箱に足す
-    addBubble("user", mine);                        // わたしの吹き出しを出す
-    checkSupport(text);
-    $("#reply").val("");                            // 返事の欄を空にして、次に備える
-    dropWait("#send-reply", "しずくが聴いています...");
-    askShizuku();                                   // しずくに聞く
-  });
-  
-  //=== 💧 物語を紡ぐ：会話全体を台本にして、まとめのしずくに送る ＝＝＝
-  $("#make-story").on("click", function () {
-  // 対話の箱を、「わたし：・・・」「しずく：・・・」の台本にする
-  let script = "";
-  for (let i = 0; i < talk.length; i++) {
-    if (talk[i].role == "user") {
-      script += "わたし：" + talk[i].content + "\n";
-    } else {
-      script += "しずく：" + talk[i].content + "\n";
-    }
-  }
-dropWait("#make-story", "しずくが紡いでいます...");   // まとめてもらっているあいだは、ボタンを押せないようにする
-
- $.ajax({
-      url: claudeUrl,
-      type: "post",
-      contentType: "application/json",
-      headers: {
-        "x-api-key": claudeKey,
-        "anthropic-version": "2023-06-01",
-        "anthropic-dangerous-direct-browser-access": "true"
-      },
-      data: JSON.stringify({
-        model: model,
-        max_tokens: 4000,
-        system: shizukuRole,
-        messages: [
-          { role: "user", content: script }   // 会話全体の台本を送る
-        ]
-      }),
-    }).done(function (data) {
-      console.log(data);   // 確かめ用：しずくの答えをConsoleに出す
-    
-    // 荷物の中から、typeが”text”(本当の答え）のものを探す
-    let text = "";
-    for (let i = 0; i < data.content.length; i++) {
-      if (data.content[i].type == "text") {
-        text = data.content[i].text;
-      }
-    }
-
-    text = text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1);
-    const answer = JSON.parse(text);   // JSON文字列を、荷物に変える
-
-    $("#story-text-" + topic).val(answer.story);   // しずくのまとめた物語を、いま話していた問いの欄に入れる
-    closeEdit(topic);
-
-    storyValues[topic] = answer.values;            // 札を覚えておく（あとで保存に使う）
-    storyChecks[topic] = answer.values.map(() => "");   // 新しい札は、まだ確かめていない
-    drawValues(topic);                             // 札を並べる
-
-    $("#result-" + topic).show();       // いま話していた問いの物語を出す（物語の箱は、その問いのかたまりの中にある）
-    $("#q-block-" + topic + " .next-step").show();               // 「次の問いへ →」を出す
-    $("#q-block-" + topic).addClass("made");                     // 物語ができた目じるし（CSS が使う）
-    $(".step[data-step='" + topic + "']").addClass("done");     // 道すじの丸に「できた」のしるし
-
-    // この問いの対話はおしまい。次の問いに備えて、やりとりの場所を片づける
-    talk = [];
-    $("#talk").empty();
-    $("#reply-area").hide();
-    document.getElementById("result-" + topic).scrollIntoView({ behavior: "smooth" });   // できた物語のところまで、画面を動かす
-
-    unsaved = true;              // 書きかけ札を立てる（しずくの答えも、書いたことになるので）
-
-    }).fail(function (xhr) {
-      console.log(xhr.responseText);   // うまくいかなかった理由を観る
-      alert("しずくとつながれませんでした。もう少し待って、もう一度試してください。");    
-    }).always(function () {
-      dropBack("#make-story", "物語を紡ぐ");     //　ボタンを元に戻す
-    });
-  });
+});
 
   // =====================================================
   // 💧 ACP文書の草案（話し合いのヒント）をつくる

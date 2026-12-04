@@ -578,15 +578,18 @@
   }
 
   // 保存してあった物語を1つ、画面にもどす道具（n は何番目の問いか）
-    function restoreStory(n, text, values, checks) {
+    function restoreStory(n, text, values, checks, notes) {
     if (!text) return;                              // 物語がなければ、何もしない
 
     $("#story-text-" + n).val(text);   
     closeEdit(n);             // 物語を欄にもどす
     storyValues[n] = values.slice();                // 札の写しを、箱にもどす
     storyChecks[n] = values.map((v, i) => checks[i] || "");   // 答えももどす
+    storyNotes[n] = values.map(function (v, i) {    // 気づきの文ももどす
+      const note = notes[i] || {};
+      return { quote: note.quote || "", text: note.text || "" };
+    });
     drawValues(n);                                  // 札を並べる
-
     $("#result-" + n).show();                             // 物語の箱を出す
     $("#q-block-" + n + " .next-step").show();            // 「次の問いへ →」を出す
     $("#q-block-" + n).addClass("made");                  // 物語ができた目じるし（CSS が使う）
@@ -604,10 +607,12 @@
     loaded = false;                                // 次に読みこむとき、書きかけをもどす
     waiting = false;
     dropBack(".send", "しずくに送る");
-    $(".make-story").prop("disabled", false).text("ここまでで物語を紡ぐ");
-    storyValues = { 1: [], 2: [], 3: [] };         // 札の箱を空に
-        storyChecks = { 1: [], 2: [], 3: [] };         // 札の答えも空に
-    drawTalk(1);                                   // 吹き出しを消す
+       $(".make-story").prop("disabled", false).text("ここまでで物語を紡ぐ");
+    $(".reading-now").remove();                    // 「耳をすませています」を消す
+    storyValues = { 1: [], 2: [], 3: [] };         // 札の箱を空に     // 札の箱を空に
+    storyChecks = { 1: [], 2: [], 3: [] };         // 札の答えも空に
+    storyNotes = { 1: [], 2: [], 3: [] };          // 気づきの文も空に
+    drawTalk(1);                                   // 吹き出しを消す   
     drawTalk(2);
     drawTalk(3);
     $("#story-values-1, #story-values-2, #story-values-3").empty();   // 札を消す
@@ -843,9 +848,9 @@
         }
       }
       loaded = true;
-      restoreStory(1, story.text1, story.values1 || [], story.checks1 || []);
-      restoreStory(2, story.text2, story.values2 || [], story.checks2 || []);
-      restoreStory(3, story.text3, story.values3 || [], story.checks3 || []);
+      restoreStory(1, story.text1, story.values1 || [], story.checks1 || [], story.notes1 || []);
+      restoreStory(2, story.text2, story.values2 || [], story.checks2 || [], story.notes2 || []);
+      restoreStory(3, story.text3, story.values3 || [], story.checks3 || [], story.notes3 || []);
       if (note.acp && !acpEditing){
         acpData = note.acp;
         drawAcp(note);
@@ -904,7 +909,10 @@
         values3: storyValues[3],
         checks1: storyChecks[1],
         checks2: storyChecks[2],
-        checks3: storyChecks[3]
+        checks3: storyChecks[3],
+        notes1: storyNotes[1],        // 気づきの文
+        notes2: storyNotes[2],
+        notes3: storyNotes[3]
       },
 
             message: $("#message").val(),
@@ -988,6 +996,7 @@ let loaded = false;                            // 書きかけを、もうもど
 let waiting = false;                           // しずくの返事を待っているか
 let storyValues = { 1: [], 2: [], 3: [] };   // 問いごとの価値観の札（あとで保存に使う）
 let storyChecks = { 1: [], 2: [], 3: [] };   // 札ごとの答え（""・"合う"・"違う"・"自分"）
+let storyNotes = { 1: [], 2: [], 3: [] };    // 札ごとの気づきの文（quote：本人の言葉、text：しずくの受け取り）
 
 // 札をえらび出す道具。「違う」は外す。onlyOk が true なら、確かめた札だけ
 function pickValues(values, checks, onlyOk) {
@@ -1007,6 +1016,51 @@ function chipsOf(s, onlyOk) {
   );
 }
 
+// 気づきのカード：題・本人の言葉・しずくの受け取り
+function insightCard(n, i, mark) {
+  const note = storyNotes[n][i];
+  const check = storyChecks[n][i] || "";
+  const ok = check == "合う" || check == "自分";
+  const card = $("<div>").addClass("insight").toggleClass("ok", ok).toggleClass("no", check == "違う");
+  card.append($("<p>").addClass("insight-title").text("◆ " + storyValues[n][i]));
+  if (note.quote) card.append($("<p>").addClass("insight-quote").text("「" + note.quote + "」"));
+  const body = $("<p>").text(note.text);
+  const row = $("<div>").addClass("insight-buttons");
+  card.append(body, row);
+
+  if (check == "違う") {
+    row.append($("<button>").addClass("mic").text("もどす").on("click", function () { mark(i, ""); }));
+    return card;
+  }
+  const yes = $("<button>").addClass("mic").attr("aria-pressed", ok).text(check == "自分" ? "✓ 自分の言葉" : ok ? "✓ 合う" : "合う");
+  yes.on("click", function () {
+    if (check != "自分") mark(i, check == "合う" ? "" : "合う");
+  });
+  const no = $("<button>").addClass("mic").text("×").attr("aria-label", storyValues[n][i] + " を外す");
+  no.on("click", function () { mark(i, "違う"); });
+  const own = $("<button>").addClass("mic").text("自分の言葉で");
+  own.on("click", function () {                    // 題と文を、その場で書きなおす
+    const title = $("<input type='text'>").attr("aria-label", "題").val(storyValues[n][i]);
+    const area = $("<textarea>").attr("aria-label", "文").val(note.text);
+    card.find(".insight-title").replaceWith(title);
+    body.replaceWith(area);
+    row.empty();
+    row.append($("<button>").addClass("mic").text("決める").on("click", function () {
+      if (title.val().trim() == "" || area.val().trim() == "") {
+        alert("題と文を書いてください");
+        return;
+      }
+      storyValues[n][i] = title.val().trim();
+      note.text = area.val().trim();
+      mark(i, "自分");
+    }));
+    row.append($("<button>").addClass("mic").text("キャンセル").on("click", function () { drawValues(n); }));
+    area.trigger("focus");
+  });
+  row.append(yes, no, own);
+  return card;
+}
+
 // 札を並べる道具：札を押すと「合う」、× で外す、＋ で自分の言葉を足す
 function drawValues(n) {
   const place = $("#story-values-" + n).empty();
@@ -1021,8 +1075,12 @@ function drawValues(n) {
     const words = storyValues[n][i];
     const check = storyChecks[n][i] || "";
     const ok = check == "合う" || check == "自分";
+    const note = storyNotes[n][i] || { quote: "", text: "" };
+    if (note.text) {                               // 気づきの文があれば、カードで出す
+      place.append(insightCard(n, i, mark));
+      continue;
+    }
     const chip = $("<span>").addClass("chip").toggleClass("ok", ok).toggleClass("no", check == "違う");
-
     const main = $("<button>").addClass("chip-main").attr("aria-pressed", ok).text((ok ? "✓ " : "") + words);
     main.on("click", function () {
       if (check == "自分") {                       // 自分の言葉は、書きなおせる
@@ -1051,6 +1109,7 @@ function drawValues(n) {
     const next = prompt("あなたの大切なものを書いてください");
     if (!next || next.trim() == "") return;
     storyValues[n].push(next.trim());
+    storyNotes[n].push({ quote: "", text: "" });
     mark(storyValues[n].length - 1, "自分");
   });
   place.append(plus);
@@ -1061,6 +1120,89 @@ const questions = {
   1: "いちばん、いきいきしていたのは？",
   2: "一枚だけ、写真を選ぶなら？"
 };
+
+// ===== 気づき：物語のあとに、言葉の奥にあるものを読む =====
+let journey = null;                                // 頼み方（ファイルがなければ、札だけで動く）
+import("./journey-prompt.js").then(function (file) {
+  journey = file;
+}).catch(function () {});
+
+
+// 本人の言葉の中に、本当にある引用かを確かめる
+function inWords(quote, words) {
+  const clean = function (t) { return String(t || "").replace(/[\s「」『』、。]/g, ""); };
+  return clean(quote).length >= 3 && clean(words).includes(clean(quote));
+}
+
+// 気づきを、出してよいものだけにする
+function goodItems(items, words) {
+  return (Array.isArray(items) ? items : []).filter(function (one) {
+    if (!one || !one.title || !one.text) return false;
+    if (!inWords(one.quote, words)) return false;                       // 引用が本人の言葉にない
+    if (!/かもしれません|でしょうか/.test(one.text)) return false;        // 言い切っている
+    const quoted = String(one.text).match(/「[^」]*」/g) || [];
+    return quoted.every(function (q) { return inWords(q, words); });    // 文の中の引用も確かめる
+  }).slice(0, 5);
+}
+
+
+// しずくに、言葉の奥にあるものを読んでもらう（物語ができたあとに呼ぶ）
+function readJourney(q, list, script, story) {
+  const mine = list.filter(function (one) { return one.role == "user"; });
+  const words = mine.map(function (one) { return one.show; }).join("\n");   // 本人の言葉だけ
+  if (!journey || hardWords.some(w => words.includes(w))) {       // つらい言葉があるときは、読みとかない
+    drawValues(q);
+    return;
+  }
+  waiting = true;
+  $(".send, .make-story").prop("disabled", true);
+  $("#story-values-" + q).empty();
+  const wait = $("<p>").addClass("hint reading-now listening-now").html('<span class="drop">💧</span> しずくが、言葉の奥に耳をすませています...');
+  $("#story-values-" + q).before(wait);
+
+  $.ajax({
+    url: claudeUrl,
+    type: "post",
+    contentType: "application/json",
+    timeout: 120000,
+    headers: {
+      "x-api-key": claudeKey,
+      "anthropic-version": "2023-06-01",
+      "anthropic-dangerous-direct-browser-access": "true"
+    },
+    data: JSON.stringify({
+      model: journey.journeyModel,
+      max_tokens: 16000,
+      system: journey.journeyLetter(needsList),
+      messages: [ { role: "user", content: "対話：\n" + script + "\n物語：\n" + story } ]
+    })
+  }).done(function (data) {
+    if (talks[q] !== list) return;                 // 待つあいだにログアウトしたら、出さない
+    const text = textOf(data);
+    let items = [];
+    try {
+      items = goodItems(JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1)).items, words);
+    } catch (e) {
+      console.log("気づきを読み取れませんでした");
+    }
+    if (items.length == 0) return;                 // 出せるものがなければ、札のまま
+    storyValues[q] = items.map(function (one) { return String(one.title).replace(/^◆\s*/, ""); });
+    storyChecks[q] = items.map(function () { return ""; });
+    storyNotes[q] = items.map(function (one) {
+      return { quote: String(one.quote).replace(/[「」]/g, "").trim(), text: String(one.text).trim() };
+    });
+    unsaved = true;
+  }).fail(function (xhr) {
+    console.log(xhr.responseText);
+    if (talks[q] === list) alert("気づきを受け取れませんでした。札だけを出します。");
+  }).always(function () {
+    if (talks[q] !== list) return;
+    wait.remove();
+    waiting = false;
+    $(".send, .make-story").prop("disabled", false);
+    drawValues(q);
+  });
+}
 
 // ===== 小さな問い：答えたいものをえらんで、しずくとの対話にいかす =====
 let smallQuestions = {};                           // 小さな問い（ファイルがなければ、空のまま動く）
@@ -1381,6 +1523,7 @@ $(".make-story").on("click", function () {
     script += (list[i].role == "user" ? "わたし：" : "しずく：") + list[i].content + "\n";
   }
   if (rec) rec.abort();
+  let made = "";                                   // できた物語（このあと気づきを読むのに使う）
   waiting = true;
   $(".send").prop("disabled", true);
   dropWait(".make-story", "しずくが紡いでいます...");
@@ -1414,6 +1557,8 @@ $(".make-story").on("click", function () {
     closeEdit(q);
     storyValues[q] = answer.values;                // 札を覚えておく（あとで保存に使う）
     storyChecks[q] = answer.values.map(() => "");  // 新しい札は、まだ確かめていない
+    storyNotes[q] = answer.values.map(() => ({ quote: "", text: "" }));   // 前の気づきは消す
+    made = answer.story;                           // 物語ができたら、このあと気づきを読む
     drawValues(q);
 
     $("#result-" + q).show();
@@ -1431,6 +1576,7 @@ $(".make-story").on("click", function () {
     waiting = false;
     $(".send").prop("disabled", false);
     $(".make-story").prop("disabled", false).removeClass("listening-now").text("ここまでで物語を紡ぐ");
+    if (made) readJourney(q, list, script, made);  // 物語ができていたら、気づきを頼む
   });
 });
 

@@ -827,3 +827,14 @@ header {
 input[type="text"], textarea { background: #fff; border-radius: 12px; }
 textarea::placeholder, input::placeholder { color: #6b6b6b; }
 .story-box textarea:read-only { background: #fffaf0; }
+
+/* ===== 気づきのカード ===== */
+.insight { border-left: 4px solid #d4a017; background: #fffaf0; border-radius: 0 8px 8px 0; padding: 10px 16px; margin: 10px 0; break-inside: avoid; }
+.insight p { margin: 4px 0; white-space: pre-wrap; font-family: "BIZ UDPMincho", "Yu Mincho", serif; line-height: 1.9; }
+.insight .insight-title { font-weight: bold; }
+.insight .insight-quote { color: #3d4450; }
+.insight.ok { background: #fff0b8; }
+.insight.no p { color: #666; text-decoration: line-through; }
+.insight.no p:not(.insight-title) { display: none; }
+.insight-buttons { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.insight input, .insight textarea { width: 100%; box-sizing: border-box; }

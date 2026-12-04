@@ -838,3 +838,37 @@ textarea::placeholder, input::placeholder { color: #6b6b6b; }
 .insight.no p:not(.insight-title) { display: none; }
 .insight-buttons { display: flex; flex-wrap: wrap; gap: 4px 8px; }
 .insight input, .insight textarea { width: 100%; box-sizing: border-box; }
+
+/* 書く欄：行と行、字と字のあいだを広く（読みやすく） */
+textarea { line-height: 1.9; letter-spacing: 0.04em; padding: 12px 16px; }
+
+
+/* ===== 読む・渡す：本の形（表紙・目次・章） ===== */
+.book-cover { text-align: center; padding: 32px 0 24px; font-family: "BIZ UDPMincho", "Yu Mincho", serif; }
+.cover-icon { width: 96px; height: 96px; border-radius: 50%; }
+.cover-title { font-size: 1.6rem; letter-spacing: 0.2em; color: #1a2b4c; margin: 16px 0 4px; }
+.cover-sub { color: #4a5263; letter-spacing: 0.1em; }
+.cover-name { font-size: 1.2rem; letter-spacing: 0.3em; margin-top: 24px; }
+.cover-date { color: #4a5263; }
+.book-toc { border-top: 3px solid #d4a017; padding: 8px 0 16px; margin-bottom: 24px; }
+.book-toc .toc-title { border: none; margin-top: 12px; }
+.toc-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px dashed #d8cfb8; }
+.toc-name { font-weight: bold; }
+.toc-dots { flex: 1; }
+.toc-count { color: #4a5263; font-size: 0.9rem; min-width: 4em; text-align: right; }
+.toc-row .mic { margin: 0; }
+#output h3.chapter-title.empty { color: #4a5263; }
+.empty-note { margin: 0 0 16px; }
+@media print {
+  .book-cover { break-after: page; padding-top: 30vh; }
+  .book-toc { break-after: page; }
+  #output h3.chapter-title { break-before: page; }
+  #book-note > h2, #book-note > .hint { display: none; }
+}
+
+
+/* ===== 書く：分野のボタンに、いくつ書いたかを出す ===== */
+.cat-count { display: block; font-size: 0.75rem; color: #4a5263; letter-spacing: 0; }
+.cat-btn.cat-done .cat-count::before { content: "✓ "; color: #b8860b; }
+
+.cat-btn { border-radius: 16px; line-height: 1.4; padding-top: 6px; padding-bottom: 6px; }

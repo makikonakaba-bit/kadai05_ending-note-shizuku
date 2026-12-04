@@ -73,13 +73,13 @@
   <input type="text" id="uname" readonly>
  
  <!-- 分野のボタン：data-cat に、出したいかたまりの名前を書いておく -->
-  <p class="cat-guide note-only">書きたい分野を、えらんでください</p>
+  <p class="cat-guide note-only">ノートは5つの分野でできています。どこから書いてもかまいません。</p>
   <div class="cat-buttons note-only">
-    <button class="cat-btn" data-cat="values">大切にしたいこと</button>
-    <button class="cat-btn" data-cat="medical">医療・介護</button>
-    <button class="cat-btn" data-cat="money">お金・財産</button>
-    <button class="cat-btn" data-cat="funeral">葬儀・お墓</button>
-    <button class="cat-btn" data-cat="message">大切な人へ</button>
+    <button class="cat-btn" data-cat="values">大切にしたいこと<span class="cat-count"></span></button>
+    <button class="cat-btn" data-cat="medical">医療・介護<span class="cat-count"></span></button>
+    <button class="cat-btn" data-cat="money">お金・財産<span class="cat-count"></span></button>
+    <button class="cat-btn" data-cat="funeral">葬儀・お墓<span class="cat-count"></span></button>
+    <button class="cat-btn" data-cat="message">大切な人へ<span class="cat-count"></span></button>
   </div>
 
   <!--⓪ 人生の物語 （しずくと対話する）：三つの問いに、ひとつずつ答えて、しずくと話す -->
@@ -495,10 +495,27 @@
   // ===== 分野のボタン：押した分野のかたまりだけを出す =====
   function showCat(name) {
     $(".cat").hide();                                             // かたまりを全部かくす
-    $("#cat-" + name).show();                                     // 押された分野だけ出す
+    $("#cat-" + name).show(); countCats();                                     // 押された分野だけ出す
     $(".cat-btn").removeClass("active");                          // ボタンの色を全部もどす
     $(".cat-btn[data-cat='" + name + "']").addClass("active");    // 押されたボタンだけ色をこくする
   }
+
+  // ===== 分野ごとに、いくつ書いたかを数える =====
+  const catFields = {
+    values: ["#values-cherish", "#values-joy", "#values-future"],
+    medical: ["input[name='enmei']:checked", "input[name='kokuchi']:checked", "#medical-careplace", "#medical-place", "#medical-proxy"],
+    money: ["#money-bank", "#money-papers", "#money-will"],
+    funeral: ["#funeral-style", "#funeral-notify", "#funeral-grave"],
+    message: ["#message"]
+  };
+  function countCats() {
+    for (const cat in catFields) {
+      const done = catFields[cat].filter(function (f) { return String($(f).val() || "").trim() != ""; }).length;
+      $(".cat-btn[data-cat='" + cat + "'] .cat-count").text(done == 0 ? "まだ" : done + " / " + catFields[cat].length);
+      $(".cat-btn[data-cat='" + cat + "']").toggleClass("cat-done", done == catFields[cat].length);
+    }
+  }
+  $("#note-area").on("input change", "textarea, input", countCats);   // 書いたら数えなおす
 
   // ===== 場所を切りかえる：story（人生の物語）・note（ノート）・book（一冊） =====
   function showPlace(name) {
@@ -756,7 +773,6 @@
 
       // --- 読む場所に出す ---
       $("#output").empty();
-           $("#output").append($("<p>").text(note.uname + "　" + note.datetime));
 
       $("#output").append($("<h3>").text("人生の物語"));
       addStory("① いきいきしていたころ", story.text1, pickValues(story.values1, story.checks1), pickValues(story.notes1, story.checks1));
@@ -789,36 +805,71 @@
       $("#output").append($("<h3>").text("大切な人へ"));
       addItem("メッセージ", note.message);
 
-      // 中身のない章は出さない：見出しのすぐ次が項目（h4）でなければ、見出しを消す
-      $("#output h3").each(function () {
-        if (!$(this).next().is("h4")) {
-          $(this).remove();
+      // ===== 本の形にする：表紙・目次・章 =====
+      const chapters = [                           // 章の名前・開く場所・書く欄の中身
+        { name: "人生の物語", cat: "story", items: [story.text1, story.text2, story.text3] },
+        { name: "大切にしたいこと", cat: "values", items: [values.cherish, values.joy, values.future] },
+        { name: "医療・介護", cat: "medical", items: [medical.enmei, medical.kokuchi, medical.careplace, medical.place, medical.proxy] },
+        { name: "お金・財産", cat: "money", items: [money.bank, money.papers, money.will] },
+        { name: "葬儀・お墓", cat: "funeral", items: [funeral.style, funeral.notify, funeral.grave] },
+        { name: "大切な人へ", cat: "message", items: [note.message] }
+      ];
+
+      // その章を書く場所を開く道具
+      const openCat = function (cat) {
+        if (cat == "story") {
+          showPlace("story");                      // 物語の画面へ
+        } else {
+          showPlace("note");                       // ノートの画面へ
+          showCat(cat);                            // その分野を開く
         }
+        window.scrollTo(0, 0);                     // いちばん上から見せる
+      };
+
+      // 章の見出しに、ボタンと「まだ書いていません」を付ける
+      $("#output h3").each(function () {
+        const one = chapters.find(c => c.name == $(this).text());
+        if (!one) return;
+        const empty = !$(this).next().is("h4");    // 見出しのすぐ次に項目がなければ、まだ書いていない
+        $(this).addClass("chapter-title").toggleClass("empty no-print", empty);   // 書いていない章は、紙に出さない
+        const btn = $("<button>").addClass("mic no-print").text(empty ? "書く" : "修正する");
+        btn.on("click", function () { openCat(one.cat); });
+        $(this).append(" ", btn);
+        if (empty) $(this).after($("<p>").addClass("hint no-print empty-note").text("まだ書いていません"));
       });
 
-      // 章の見出しに「修正する」を付ける
-      const catOf = {                              // 章の名前と、開く場所
-        "人生の物語": "story",
-        "大切にしたいこと": "values",
-        "医療・介護": "medical",
-        "お金・財産": "money",
-        "葬儀・お墓": "funeral",
-        "大切な人へ": "message"
-      };
-      $("#output h3").each(function () {
-        const cat = catOf[$(this).text()];         // この章は、どこで書くか
-        const btn = $("<button>").addClass("mic no-print").text("修正する");
-        btn.on("click", function () {
-          if (cat == "story") {
-            showPlace("story");                    // 物語の画面へ
-          } else {
-            showPlace("note");                     // ノートの画面へ
-            showCat(cat);                          // その分野を開く
-          }
-          window.scrollTo(0, 0);                   // いちばん上から見せる
-        });
-        $(this).append(" ", btn);                  // 見出しの横に置く
+      // 目次：章ごとに、いくつ書いたか
+      const toc = $("<div>").addClass("book-toc");
+      toc.append($("<h3>").addClass("toc-title").text("目次"));
+      chapters.forEach(function (one) {
+        const done = one.items.filter(t => t && String(t).trim() != "").length;
+        const row = $("<div>").addClass("toc-row").toggleClass("no-print", done == 0);
+        row.append($("<span>").addClass("toc-name").text(one.name));
+        row.append($("<span>").addClass("toc-dots"));
+        row.append($("<span>").addClass("toc-count no-print").text(done == 0 ? "まだ" : done + " / " + one.items.length));
+        const btn = $("<button>").addClass("mic no-print").text(done == 0 ? "書く" : "修正する");
+        btn.on("click", function () { openCat(one.cat); });
+        row.append(btn);
+        toc.append(row);
       });
+      const acpRow = $("<div>").addClass("toc-row no-print");     // ACPの草案は、別の画面
+      acpRow.append($("<span>").addClass("toc-name").text("ACP文書の草案"), $("<span>").addClass("toc-dots"),
+        $("<span>").addClass("toc-count").text(note.acp ? "できた" : "まだ"));
+      acpRow.append($("<button>").addClass("mic").text(note.acp ? "見る" : "つくる").on("click", function () {
+        showBook("acp-area");
+        window.scrollTo(0, 0);
+      }));
+      toc.append(acpRow);
+
+      // 表紙
+      const cover = $("<div>").addClass("book-cover");
+      cover.append($("<img>").attr({ src: "img/shizuku.png", alt: "" }).addClass("cover-icon"));
+      cover.append($("<p>").addClass("cover-title").text("家族と分かち合う エンディングノート"));
+      cover.append($("<p>").addClass("cover-sub").text("わたしの言葉で、これからのことを"));
+      cover.append($("<p>").addClass("cover-name").text(note.uname || ""));
+      cover.append($("<p>").addClass("cover-date").text(note.datetime || ""));
+
+      $("#output").prepend(cover, toc);
 
       // --- 書く欄にも戻しておく（続きを書けるように） ---
       $("#values-cherish").val(values.cherish);
@@ -842,12 +893,14 @@
       $("#funeral-grave").val(funeral.grave);
 
       $("#message").val(note.message);
+      countCats();                                // 分野ごとの数も、数えなおす
     
       // --- 人生の物語ももどす ---
       $("input[name='q3card'][value='" + story.card + "']").prop("checked", true);
       for (let q = 1; q <= 3; q++) {
-        if (talks[q].length == 0) {                // 対話の途中でなければ、最初の答えを吹き出しにもどす
-          answers[q] = story["a" + q] || "";
+        if (talks[q].length == 0) {                // 対話の途中でなければ、保存した対話をもどす
+          if (!loaded) answers[q] = story["a" + q] || "";   // はじめて読みこむときだけ（はじめから話したあとに、古い答えをもどさない）
+          if (!loaded) talks[q] = (story["talk" + q] || []).map(function (one) { return Object.assign({}, one); });
           if (q == 3) talkCard = story.card || "";
           drawTalk(q);
         }
@@ -920,7 +973,10 @@
         checks3: storyChecks[3],
         notes1: storyNotes[1],        // 気づきの文
         notes2: storyNotes[2],
-        notes3: storyNotes[3]
+        notes3: storyNotes[3],
+        talk1: talkToSave(1),         // しずくとの対話（全部）
+        talk2: talkToSave(2),
+        talk3: talkToSave(3)
       },
 
             message: $("#message").val(),
@@ -989,7 +1045,7 @@ const shizukuTalk =
 const shizukuRole =
 "あなたは「しずく」です。エンディングノートを書く人と、聴き手しずくの対話を読みます。" +
 "次の2つを返してください。" +
-"story：対話に出た本人の言葉、場面、感覚をできるだけそのまま使い、本人の一人称（わたし）で、800字までの小さな物語にしてください。本人の話し方、言い直し、ためらいも残し、整えすぎないでください。話が短いときは、物語も短くしてください。字数のために言いかえてくり返さないでください。評価や教訓のまとめはせず、最後は情景で静かに終えてください。対話にないことは足さないでください。" +
+"story：対話に出た本人の言葉、場面、感覚をできるだけそのまま使い、本人の一人称（わたし）で、800字までの小さな物語にしてください。本人の話し方、言い直し、ためらいも残し、整えすぎないでください。話が短いときは、物語も短くしてください。字数のために言いかえてくり返さないでください。評価や教訓のまとめはせず、最後は、前に書いたことをくり返さずに、情景で静かに終えてください。対話にないことは足さないでください。" +
 "values：本人が大切にしているのかもしれないことを、2〜3個。次のニーズの言葉を手がかりにして、その人の話に合う、やわらかい日常の言葉で、15字くらいまでの短いひとことにしてください（例：「だれかとつながっていること」「ひとりで静かにいられる時間」「役に立てたと感じること」）。" +
 "values には「かもしれない」をつけず、「〜こと」「〜時間」のような名詞の形で終えてください。語りにない情報を作らないでください。" +
 "「ニーズ」という言葉や、専門的でかたい言い方は使いません。対話の中に、はっきりした根拠があるものだけを選びます。" +
@@ -1305,18 +1361,27 @@ $("#go-note").on("click", function () {
 
 // 三つの物語の札を、「大切にしてきたこと」に写す
 $("#copy-values").on("click", function () {
-   const all = pickValues(storyValues[1], storyChecks[1], true)
-    .concat(pickValues(storyValues[2], storyChecks[2], true))
-    .concat(pickValues(storyValues[3], storyChecks[3], true));         // 確かめた札だけ、1つにつなぐ
+  const all = [];                                 // 確かめた札と、その気づきの文
+  for (let n = 1; n <= 3; n++) {
+    for (let i = 0; i < storyValues[n].length; i++) {
+      const check = storyChecks[n][i] || "";
+      if (check != "合う" && check != "自分") continue;            // 確かめた札だけ
+      const note = storyNotes[n][i] || {};
+      all.push({ title: storyValues[n][i], text: note.text || "" });
+    }
+  }
   if (all.length == 0) {
-       alert("先に「話す」の札で、合うものを押してください。");
+    alert("先に「話す」で、しずくが受け取ったものの「合う」を押してください。");
     return;
   }
   let text = $("#values-cherish").val();          // いま書いてある文
   for (let i = 0; i < all.length; i++) {
-    if (!text.includes(all[i])) {                 // まだ入っていない札だけ
-      if (text != "") text += "\n";               // 文があれば、改行して
-      text += "・" + all[i];                      // 下に足す
+    if (text.includes(all[i].title)) continue;    // もう入っているものは、とばす
+    if (text != "") text += "\n\n";               // 文があれば、一行あけて
+    if (all[i].text) {
+      text += "◆ " + all[i].title + "\n" + all[i].text;   // 気づきの題と文
+    } else {
+      text += "・" + all[i].title;                 // 札だけのときは、題だけ
     }
   }
   $("#values-cherish").val(text);
@@ -1390,10 +1455,32 @@ function drawTalk(q) {
   const ready = replies.some(function (one) { return one.ready; });
   $(".make-story[data-q='" + q + "']").toggle(replies.length >= 2 || ready);   // 2回やりとりしたか、合図があれば出す
   let hint = "";
-  if (replies.length > 0) hint = "急がなくて大丈夫です。話したいところまで、どうぞ";
   if (ready) hint = "物語に紡げそうです。まだ話したければ、続けてどうぞ";
   $("#reply-hint-" + q).text(hint);
+  $(".restart[data-q='" + q + "']").toggle(talks[q].length > 0 || !!answers[q]);   // 対話があるときだけ
 }
+
+// 保存できる形にする（Firebase は undefined を受けつけない）
+function talkToSave(q) {
+  return talks[q].map(function (one) {
+    return { role: one.role, show: one.show || "", small: one.small || "", content: one.content || one.show || "", ready: !!one.ready };
+  });
+}
+
+// 「はじめから話す」：その問いの対話だけを空にする（物語と気づきは残す）
+$(".make-story").each(function () {
+  const q = $(this).attr("data-q");
+  $(this).after($("<button>").addClass("restart mic").attr("data-q", q).text("はじめから話す"));
+});
+$(".restart").on("click", function () {
+  if (waiting) return;
+  const q = $(this).attr("data-q");
+  if (!confirm("いまの対話を消して、はじめから話しますか？（物語と、しずくが受け取ったものは残ります）")) return;
+  talks[q] = [];
+  answers[q] = "";
+  drawTalk(q);
+  unsaved = true;
+});
 
 // ===== 相談窓口 =====
 const hardWords = ["死にたい", "しにたい", "自殺したい", "命を絶ちたい", "消えてしまいたい", "消えたい", "生きていたくない", "自分を傷つけたい"];

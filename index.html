@@ -98,6 +98,7 @@
       <li class="step" data-step="2"><span class="dot">2</span>一枚の写真</li>
       <li class="step" data-step="3"><span class="dot">3</span>手わたす</li>
       <li class="step" data-step="4"><span class="dot">4</span>ノート</li>
+      <li class="step" data-step="c"><span class="dot">✦</span>問いのカード</li>
     </ol>
 
     <!-- 問い① -->
@@ -179,6 +180,29 @@
       <button id="go-note">ノートを書きはじめる（大切にしたいこと）</button>
     </div>
 
+        <!-- 問いのカード：①②③のあとに、一枚ずつえらんで話す -->
+    <div class="q-block" id="q-block-c">
+      <p class="note-door">ことのはトランプの問いです。<br>心にとまる一枚から、いつでも、何枚でも。</p>
+      <div id="deck"></div>
+      <div id="card-talk">
+        <label id="q-label-c"></label>
+        <details class="think small-q" data-q="c"><summary>小さな問い</summary><div class="small-list"></div></details>
+        <div class="talk" id="talk-c" aria-live="polite"></div>
+        <p class="hint reply-hint" id="reply-hint-c"></p>
+        <textarea id="story-ac" aria-labelledby="q-label-c"></textarea>
+        <button class="mic" data-target="story-ac">🎤 話して入れる</button>
+        <div class="talk-buttons">
+          <button class="send" data-q="c"><span class="drop">💧</span> しずくに送る</button>
+          <button class="make-story" data-q="c">ここまでで物語を紡ぐ</button>
+        </div>
+        <div class="story-box" id="result-c">
+          <h4 id="story-title-c"></h4>
+          <textarea id="story-text-c"></textarea>
+          <p class="hint">しずくが受け取った、大切なもの。合えば押してください</p>
+          <div id="story-values-c"></div>
+        </div>
+      </div>
+    </div>
   </div>
 
 
@@ -629,17 +653,17 @@
         closeEdit(1);
         closeEdit(2);
         closeEdit(3);
-    talks = { 1: [], 2: [], 3: [] };               // 会話の箱を空に
-    answers = { 1: "", 2: "", 3: "" };             // 最初の答えも空に
+    talks = { 1: [], 2: [], 3: [], c: [] };               // 会話の箱を空に
+    answers = { 1: "", 2: "", 3: "", c: "" };             // 最初の答えも空に
     talkCard = "";
     loaded = false;                                // 次に読みこむとき、書きかけをもどす
     waiting = false;
     dropBack(".send", "しずくに送る");
        $(".make-story").prop("disabled", false).text("ここまでで物語を紡ぐ");
     $(".reading-now").remove();                    // 「耳をすませています」を消す
-    storyValues = { 1: [], 2: [], 3: [] };         // 札の箱を空に     // 札の箱を空に
-    storyChecks = { 1: [], 2: [], 3: [] };         // 札の答えも空に
-    storyNotes = { 1: [], 2: [], 3: [] };          // 気づきの文も空に
+    storyValues = { 1: [], 2: [], 3: [], c: [] };         // 札の箱を空に     // 札の箱を空に
+    storyChecks = { 1: [], 2: [], 3: [], c: [] };         // 札の答えも空に
+    storyNotes = { 1: [], 2: [], 3: [], c: [] };          // 気づきの文も空に
     drawTalk(1);                                   // 吹き出しを消す   
     drawTalk(2);
     drawTalk(3);
@@ -647,7 +671,10 @@
     $(".story-box, .next-step").hide();                  // 物語・次へをかくす
     $(".step").removeClass("done");                // 「できた」のしるしをはずす
     $(".q-block").removeClass("made");
-    chosen = { 1: "", 2: "", 3: "" };              // えらんだ小さな問いも、もどす
+        chosen = { 1: "", 2: "", 3: "", c: "" };              // えらんだ小さな問いも、もどす
+    cardStore = {};                                // カードの引き出しも空に
+    cardNow = "";
+    drawDeck();                                    // 席をかくして、カードの色ももどす           // えらんだ小さな問いも、もどす
     $(".small-q").prop("open", false);
     showStep(1);                                   // ①の問いにもどる
   }
@@ -910,6 +937,12 @@
           $("#story-a" + q).val(story["draft" + q] || "");   // まだ送っていない、書きかけ
         }
       }
+  
+        if (!loaded) {
+        cardStore = story.cards || {};             // カードの引き出しを、まるごともどす（はじめて読みこむときだけ）
+        drawDeck();                                // 物語のあるカードに色を付けて、並べなおす
+      }
+      loaded = true;
       loaded = true;
       restoreStory(1, story.text1, story.values1 || [], story.checks1 || [], story.notes1 || []);
       restoreStory(2, story.text2, story.values2 || [], story.checks2 || [], story.notes2 || []);
@@ -925,6 +958,7 @@
 
    // ===== ② 保存する：荷物の中に、分野ごとの荷物を入れる =====
   $("#save").on("click", function () {
+    stashCard();                                   // 席に出ているカードの中身を、引き出しにしまってから保存する
     const note = {
       uname: auth.currentUser.displayName,
       datetime: new Date().toLocaleString("ja-JP"),
@@ -979,7 +1013,8 @@
         notes3: storyNotes[3],
         talk1: talkToSave(1),         // しずくとの対話（全部）
         talk2: talkToSave(2),
-        talk3: talkToSave(3)
+        talk3: talkToSave(3),
+        cards: cardStore              // 問いのカードの物語（カードごとの引き出し）
       },
 
             message: $("#message").val(),
@@ -1057,14 +1092,14 @@ const shizukuRole =
 '形は JSON で {"story": "…", "values": ["…", "…"]} としてください。' +
 "JSONだけを返してください。前後に説明や記号をつけないでください。";
 
-let talks = { 1: [], 2: [], 3: [] };         // 問いごとの、しずくとの対話の箱
-let answers = { 1: "", 2: "", 3: "" };       // 問いごとの、最初の答え（保存する）
+let talks = { 1: [], 2: [], 3: [], c: [] };         // 問いごとの、しずくとの対話の箱
+let answers = { 1: "", 2: "", 3: "", c: "" };       // 問いごとの、最初の答え（保存する）
 let talkCard = "";                             // ③の対話で使っているカード
 let loaded = false;                            // 書きかけを、もうもどしたか
 let waiting = false;                           // しずくの返事を待っているか
-let storyValues = { 1: [], 2: [], 3: [] };   // 問いごとの価値観の札（あとで保存に使う）
-let storyChecks = { 1: [], 2: [], 3: [] };   // 札ごとの答え（""・"合う"・"違う"・"自分"）
-let storyNotes = { 1: [], 2: [], 3: [] };    // 札ごとの気づきの文（quote：本人の言葉、text：しずくの受け取り）
+let storyValues = { 1: [], 2: [], 3: [], c: [] };   // 問いごとの価値観の札（あとで保存に使う）
+let storyChecks = { 1: [], 2: [], 3: [], c: [] };   // 札ごとの答え（""・"合う"・"違う"・"自分"）
+let storyNotes = { 1: [], 2: [], 3: [], c: [] };    // 札ごとの気づきの文（quote：本人の言葉、text：しずくの受け取り）
 
 // 札をえらび出す道具。「違う」は外す。onlyOk が true なら、確かめた札だけ
 function pickValues(values, checks, onlyOk) {
@@ -1203,6 +1238,97 @@ import("./constellation-prompt.js").then(function (file) {
   console.log("constellation-prompt.js がありません");
 });
 
+// トランプの問いを読み込む（GitHub には載せないファイル）
+let deck = null;                                   // カードのならび
+let cardNow = "";                                  // いま、カードの席で話しているカード（例："S2"）
+import("./cards.js").then(function (file) {
+  deck = file;
+   drawDeck();                                      // 読み込めたら、カードを並べる
+}).catch(function () {
+  console.log("問いのカードを読み込めませんでした");
+});
+
+// カードの id から、そのカードを取り出す道具
+function cardOf(id) {
+  return deck ? deck.cards.find(function (one) { return one.id == id; }) : null;
+}
+
+// ===== 問いのカード =====
+let cardStore = {};                                // カードごとの、対話と物語をしまう引き出し（id ごと）
+
+// いま席に出ているカードの中身を、そのカードの引き出しにしまう道具
+function stashCard() {
+  if (!cardNow) return;
+  cardStore[cardNow] = {
+    a: answers.c,                                  // 最初の答え
+    talk: talkToSave("c"),                         // 対話
+    draft: $("#story-ac").val(),                   // まだ送っていない、書きかけ
+    text: $("#story-text-c").val(),                // 物語
+    values: storyValues.c,                         // 札
+    checks: storyChecks.c,                         // 札の答え
+    notes: storyNotes.c                            // 気づきの文
+  };
+}
+
+// カードを席に出す道具
+function openCard(id) {
+  if (waiting) return;                             // しずくの返事を待っているあいだは、かえない
+  stashCard();                                     // いまのカードを、先にしまう
+  cardNow = id;
+  const card = cardOf(id);
+  const one = cardStore[id] || {};                 // そのカードの引き出し（はじめてなら空）
+
+  // 席を、いったん空にする
+  answers.c = one.a || "";
+  talks.c = (one.talk || []).map(function (t) { return Object.assign({}, t); });
+  storyValues.c = [];
+  storyChecks.c = [];
+  storyNotes.c = [];
+  chosen.c = "";
+  $("#story-ac").val(one.draft || "");
+  $("#story-text-c").val("");
+  $("#story-values-c").empty();
+  $("#result-c").hide();
+  $("#q-block-c").removeClass("made");
+
+  // 引き出しの中身を、席にもどす
+  restoreStory("c", one.text, one.values || [], one.checks || [], one.notes || []);
+  $("#q-label-c").text(card.rank + card.suit + "　" + card.big);
+  $("#story-title-c").text(card.rank + card.suit + " の物語");
+  drawTalk("c");
+  drawSmall("c");
+  drawDeck();
+  document.getElementById("card-talk").scrollIntoView({ behavior: "smooth" });
+}
+
+// カードを、スートごとに並べる道具
+function drawDeck() {
+  const place = $("#deck").empty();
+  $("#card-talk").toggle(cardNow != "");           // カードをえらぶまでは、席をかくす
+  if (!deck) return;
+  const ace = $("input[name='q3card']:checked").val() || "";   // ③で話したエースの問い
+  deck.suits.forEach(function (suit) {
+    place.append($("<h4>").addClass("deck-suit").text(suit.mark + " " + suit.name));
+    const row = $("<div>").addClass("deck-row");
+    deck.cards.filter(function (c) { return c.suit == suit.mark; }).forEach(function (card) {
+      const btn = $("<button>").addClass("deck-card");
+      if (card.suit == "♥" || card.suit == "♦") btn.addClass("deck-red");   // ♥♦は赤
+      btn.append($("<span>").addClass("deck-rank").text(card.rank + card.suit));
+      btn.append($("<span>").addClass("deck-stage").text(card.stage));
+      const one = card.id == cardNow ? { text: $("#story-text-c").val() } : (cardStore[card.id] || {});
+      btn.toggleClass("deck-done", !!one.text);    // 物語ができたカード
+      btn.toggleClass("deck-now", card.id == cardNow);
+      if (card.big == ace) {                       // ③で話したエースは、ここでは押せない
+        btn.addClass("deck-done").prop("disabled", true).attr("title", "③で話した問いです");
+      } else {
+        btn.on("click", function () { openCard(card.id); });
+      }
+      row.append(btn);
+    });
+    place.append(row);
+  });
+}
+
 // 本人の言葉の中に、本当にある引用かを確かめる
 function inWords(quote, words) {
   const clean = function (t) { return String(t || "").replace(/[\s「」『』、。]/g, ""); };
@@ -1251,10 +1377,18 @@ function readOneBatch(no, storiesText, left) {
 // s：保存した物語（note.story）
 function readConstellation(s) {
   const parts = [];
-  [1, 2, 3].forEach(function (n) {
+   [1, 2, 3].forEach(function (n) {
     if (s["text" + n]) parts.push("【物語" + n + "】\n" + s["text" + n]);
   });
-  const storiesText = parts.join("\n\n");                         // ①②③の物語を、番号つきでつなぐ
+  let num = 3;                                                     // カードの物語は、4番から数える
+  Object.keys(s.cards || {}).forEach(function (id) {
+    const one = s.cards[id];
+    const card = cardOf(id);
+    if (!card || !one.text) return;                                // 物語のないカードは、とばす
+    num++;
+    parts.push("【物語" + num + "】（問い：" + card.big + "）\n" + one.text);
+  });
+  const storiesText = parts.join("\n\n");                         // ①②③の物語を、番号つきでつなぐ                     // ①②③の物語を、番号つきでつなぐ
 
   return Promise.all([
     readOneBatch(1, storiesText, 2),                             // 1回目：現在の配置
@@ -1330,12 +1464,14 @@ import("./small-questions.js").then(function (file) {
 }).catch(function () {
   $(".small-q").hide();
 });
-let chosen = { 1: "", 2: "", 3: "" };              // えらんだ小さな問い
+let chosen = { 1: "", 2: "", 3: "", c: "" };              // えらんだ小さな問い
 
 function bigQuestion(q) {                          // いまの大きな問い（③は、えらんだカード）
+  if (q == "c") return cardNow ? cardOf(cardNow).big : "";      // カードの席は、えらんだカードの問い
   return q == 3 ? ($("input[name='q3card']:checked").val() || "") : questions[q];
 }
 function smallOf(q) {                              // その大きな問いの、小さな問いのならび
+  if (q == "c") return cardNow ? cardOf(cardNow).small : [];    // カードの小さな問いは、cards.js から
   return smallQuestions[bigQuestion(q)] || [];
 }
 function drawSmall(q) {
@@ -1455,7 +1591,7 @@ function closeEdit(n) {
   $("#edit-ok-" + n + ", #edit-no-" + n).hide(); // 「保存」「キャンセル」をかくす
 }
 
-for (let n = 1; n <= 3; n++) {                   // 三つの物語に、同じボタンを付ける
+for (const n of [1, 2, 3, "c"]) {                // 三つの物語とカードの席に、同じボタンを付ける                  // 三つの物語に、同じボタンを付ける
   const box = $("#story-text-" + n);
   const edit = $("<button>").addClass("mic").attr("id", "edit-" + n).text("修正する");
   const ok = $("<button>").addClass("mic").attr("id", "edit-ok-" + n).text("修正を保存する");
@@ -1715,6 +1851,7 @@ $(".make-story").on("click", function () {
     $("#q-block-" + q + " .next-step").show();     // 「次の問いへ →」を出す
     $("#q-block-" + q).addClass("made");           // 物語ができた目じるし（CSS が使う）
     $(".step[data-step='" + q + "']").addClass("done");
+    if (q == "c") drawDeck();  
     document.getElementById("result-" + q).scrollIntoView({ behavior: "smooth" });
     unsaved = true;
   }).fail(function (xhr) {
@@ -1981,13 +2118,21 @@ $(".make-story").on("click", function () {
     }
     const note = savedNote;
     const s = note.story || {};
+
+   // カードの物語も、問い・答え・物語の組にする
+    const cardParts = Object.keys(s.cards || {}).map(function (id) {
+      const one = s.cards[id];
+      const card = cardOf(id);
+      if (!card || !one.text) return "";
+      return "【問い " + card.rank + card.suit + "】" + card.big + "\n答え：" + (one.a || "") + "\n物語：" + one.text;
+    }).filter(Boolean);
         
   // 問い・答え・物語を、組にして渡す（問いがないと、答えの意味を取りちがえる）
     const source = [1, 2, 3].map(function (n) {
       if (!s["a" + n] && !s["text" + n]) return "";                     // 話していない問いは、入れない
       const q = n == 3 ? (s.card || "") : questions[n];                 // ③は、えらんだカードの問い
       return "【問い" + n + "】" + q + "\n答え：" + (s["a" + n] || "") + "\n物語：" + (s["text" + n] || "");
-    }).filter(Boolean).join("\n\n");
+    }).filter(Boolean).concat(cardParts).join("\n\n");
     if (!s.text1 && !s.text2 && !s.text3) {
       alert("先に「人生の物語」を、ひとつ紡いでください。");
       return;

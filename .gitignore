@@ -4,3 +4,6 @@ small-questions.js
 journey-prompt.js
 constellation-prompt.js
 cards.js
+firebase-acp.js
+public/
+.netlify/

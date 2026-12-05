@@ -185,15 +185,36 @@
       <p class="note-door">ことのはトランプの問いです。<br>心にとまる一枚から、いつでも、何枚でも。</p>
       <div id="deck"></div>
       <div id="card-talk">
-        <label id="q-label-c"></label>
-        <details class="think small-q" data-q="c"><summary>小さな問い</summary><div class="small-list"></div></details>
-        <div class="talk" id="talk-c" aria-live="polite"></div>
-        <p class="hint reply-hint" id="reply-hint-c"></p>
-        <textarea id="story-ac" aria-labelledby="q-label-c"></textarea>
-        <button class="mic" data-target="story-ac">🎤 話して入れる</button>
-        <div class="talk-buttons">
-          <button class="send" data-q="c"><span class="drop">💧</span> しずくに送る</button>
-          <button class="make-story" data-q="c">ここまでで物語を紡ぐ</button>
+        <!-- 上の帯：もどるボタンと、カードの名前 -->
+        <div class="card-bar">
+          <button id="card-back" class="card-back">← カードにもどる</button>
+          <span id="card-name"></span>
+        </div>
+        <p id="q-label-c"></p>                        <!-- 大きな問い -->
+
+        <div class="card-room">
+          <!-- 左：問いを深めるヒント（小さな問い） -->
+          <aside class="card-hints">
+            <p class="card-hints-title">問いを深めるヒント</p>
+            <div class="small-q" data-q="c"><div class="small-list"></div></div>
+            <p class="hint">どれにも答えなくて大丈夫です。心にとまったものがあれば、押してから書いてください。</p>
+          </aside>
+
+          <!-- 右：しずくとの対話と、書く箱 -->
+          <div class="card-main">
+            <div class="talk" id="talk-c" aria-live="polite"></div>
+            <p class="hint reply-hint" id="reply-hint-c"></p>
+            <div class="input-box">
+              <textarea id="story-ac" aria-labelledby="q-label-c" placeholder="浮かんだことを、ひとことからどうぞ。まとまっていなくても大丈夫です。"></textarea>
+              <div class="input-tools">
+                <button class="mic" data-target="story-ac">🎤 話して入れる</button>
+                <button class="send" data-q="c"><span class="drop">💧</span> しずくに送る</button>
+              </div>
+            </div>
+            <div class="talk-buttons">
+              <button class="make-story" data-q="c">ここまでで物語を紡ぐ</button>
+            </div>
+          </div>
         </div>
         <div class="story-box" id="result-c">
           <h4 id="story-title-c"></h4>
@@ -461,7 +482,7 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
   import { getDatabase, ref, set, onValue, remove }
     from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
-  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, onIdTokenChanged }
     from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
   import { firebaseConfig, claudeKey } from "./config.js";   // Claude のキーも config.js から
 
@@ -499,7 +520,7 @@
       $("#uname").val(user.displayName);        // 「書いた人」の欄に、ログインした人の名前を入れる
       $("#login").hide();
       $("#logout").show();
-      $("#room-area").show();                   // 合言葉の場所を出す
+      $("#join").click();                       // 合言葉は使わず、その人のノートを自動で開く（実証のあいだは、ひとりにひとつ）
     } else {
       // ログインしていない
       $("#user-name").text("ログインしてください");
@@ -552,6 +573,7 @@
 
     if (name == "book") {
       $("#show-area").show();          // 一冊：読む場所だけ出す
+      fitCardRoom();
       return;
     }
 
@@ -563,6 +585,7 @@
       $(".note-only").show();
       showCat("values");
     }
+    fitCardRoom();
   }
 
   // 帯のボタンを押したら、その場所へ
@@ -681,6 +704,7 @@
 
     // ===== 音声入力：🎤 の場所を整える：どの🎤も、自分が入れる欄のすぐ上へ引っ越しさせる =====
   $(".mic").each(function () {
+    if ($(this).closest(".input-box").length) return;     // 書く箱の中の🎤は、そのまま（カードの席）
     const target = $("#" + $(this).attr("data-target"));  // この🎤が入れる欄
     $(this).insertBefore(target);                        // その欄のすぐ上へ引っ越し
   });
@@ -764,13 +788,9 @@
 
 
     $("#join").on("click", function () {
-    const room = $("#room").val();
-    if (room == "") {
-      alert("合言葉を入れてください");
-      return;
-    }
-
-    dbRef = ref(db, "rooms/" + room + "/note");
+    // ノートの置き場所は、ログインした人の番号（uid）ごと。ほかの人のノートとは重ならない
+    // （Firebase のルールで、本人だけが読み書きできるようにしてある）
+    dbRef = ref(db, "users/" + auth.currentUser.uid + "/note");
 
     $("#room").prop("disabled", true);
     $("#join").prop("disabled", true);
@@ -782,7 +802,6 @@
   // 部屋に入ったら、もう使わない欄は隠して、画面をすっきりさせる
     $("#room-area").hide();
     $("label[for='uname'], #uname").hide();          // 「書いた人」の欄（名前は保存のときに自動で入る）
-    $("#user-name").text($("#user-name").text() + "（合言葉：" + room + "）");   // どの部屋にいるかは、あいさつの横に小さく残す
 
     onValue(dbRef, function (data) {
       const note = data.val();
@@ -1060,7 +1079,26 @@
 //===== しずくの準備　=====
 const model = "claude-haiku-5-5";                 // ふだんは、速くて軽い Haiku
 const acpModel = "claude-sonnet-5-5";             // ACPの草案だけは、深く読める Sonnet
-const claudeUrl =  "https://api.anthropic.com/v1/messages"; 
+// 送り先：手元（config.js にキーがある）なら Anthropic へ直接。Netlify（キーが空）なら、Netlify の中の係へ
+const claudeUrl = claudeKey ? "https://api.anthropic.com/v1/messages" : "/api/claude";
+
+// Netlify の係には、ログインの印（ID トークン）をつけて送る。係は、印のない頼みを断る
+let idToken = "";
+onIdTokenChanged(auth, async function (user) {
+  idToken = user ? await user.getIdToken() : "";   // 印は1時間ごとに新しくなるので、そのたびに覚えなおす
+});
+$.ajaxSetup({
+  beforeSend: function (xhr, settings) {
+    if (settings.url == "/api/claude") xhr.setRequestHeader("Authorization", "Bearer " + idToken);
+  },
+  converters: {
+    "text json": function (text) {                // 返事を読む。中身がエラーなら、失敗として扱う
+      const data = JSON.parse(text);
+      if (data && data.type == "error") throw new Error((data.error && data.error.message) || "error");
+      return data;
+    }
+  }
+});
  
 
 //===== １．聴き手のしずくへの手紙（話すとき） =====
@@ -1293,20 +1331,60 @@ function openCard(id) {
 
   // 引き出しの中身を、席にもどす
   restoreStory("c", one.text, one.values || [], one.checks || [], one.notes || []);
-  $("#q-label-c").text(card.rank + card.suit + "　" + card.big);
+  const suit = deck.suits.find(function (s) { return s.mark == card.suit; });
+  $("#card-name").text(card.suit + " " + suit.name + "・" + card.rank);   // 上の帯：「♥ 共感・つながり・8」
+  $("#q-label-c").text(card.big);                  // 大きな問いだけを、大きく出す
   $("#story-title-c").text(card.rank + card.suit + " の物語");
   drawTalk("c");
   drawSmall("c");
   drawDeck();
-  document.getElementById("card-talk").scrollIntoView({ behavior: "smooth" });
+  $("#deck, #q-block-c > .note-door").hide();      // カードの並びをかくして、この問いだけの画面にする
+  $("#card-talk").show();
+  fitCardRoom();
+  document.getElementById("q-block-c").scrollIntoView({ behavior: "smooth" });
 }
+
+// カードの席が見えているあいだだけ、画面を広く使う（左にヒント、右に対話）
+function fitCardRoom() {
+  $("body").toggleClass("card-open", $("#card-talk").is(":visible"));
+}
+
+// 「← カードにもどる」：席の中身をしまって、カードの並びにもどる
+$("#card-back").on("click", function () {
+  if (waiting) return;
+  stashCard();
+  $("#card-talk").hide();
+  $("#deck, #q-block-c > .note-door").show();
+  fitCardRoom();
+  drawDeck();                                      // 物語ができたカードの色も、出しなおす
+});
 
 // カードを、スートごとに並べる道具
 function drawDeck() {
   const place = $("#deck").empty();
-  $("#card-talk").toggle(cardNow != "");           // カードをえらぶまでは、席をかくす
+  if (cardNow == "") {                             // カードをえらぶまで（ログアウトしたあとも）は、席をかくす
+    $("#card-talk").hide();
+    $("#deck, #q-block-c > .note-door").show();
+    fitCardRoom();
+  }
   if (!deck) return;
   const ace = $("input[name='q3card']:checked").val() || "";   // ③で話したエースの問い
+
+  // いちばん上：ジョーカー2枚（はじまりの問い）。中身は①②と同じなので、押すと①②へ行く
+  place.append($("<h4>").addClass("deck-suit").text("✦ ジョーカー（はじまりの問い）"));
+  const jokers = $("<div>").addClass("deck-row");
+  [ { n: 1, name: "いきいき" }, { n: 2, name: "一枚の写真" } ].forEach(function (j) {
+    const btn = $("<button>").addClass("deck-card deck-joker");
+    btn.append($("<span>").addClass("deck-rank").text("✦"));
+    btn.append($("<span>").addClass("deck-stage").text(j.name));
+    btn.toggleClass("deck-done", $("#story-text-" + j.n).val() != "");   // ①②の物語ができていれば、色を付ける
+    btn.on("click", function () {
+      showStep(j.n);
+      document.querySelector(".steps").scrollIntoView({ behavior: "smooth" });
+    });
+    jokers.append(btn);
+  });
+  place.append(jokers);
   deck.suits.forEach(function (suit) {
     place.append($("<h4>").addClass("deck-suit").text(suit.mark + " " + suit.name));
     const row = $("<div>").addClass("deck-row");
@@ -1462,7 +1540,7 @@ let smallQuestions = {};                           // 小さな問い（ファ�
 import("./small-questions.js").then(function (file) {
   smallQuestions = file.smallQuestions;
 }).catch(function () {
-  $(".small-q").hide();
+  $(".small-q").not("[data-q='c']").hide();     // カードの小さな問いは cards.js にあるので、かくさない
 });
 let chosen = { 1: "", 2: "", 3: "", c: "" };              // えらんだ小さな問い
 
@@ -1529,6 +1607,8 @@ function showStep(n) {
   $("#q-block-" + n).show();                             // n 番目だけ出す
   $(".step").removeClass("now");                         // 道すじの丸の色を全部もどして
   $(".step[data-step='" + n + "']").addClass("now");     // いまの丸だけ色をつける
+  if (n == "c") drawDeck();                              // カードを開くたびに、①②や各カードの色を出しなおす
+  fitCardRoom();
 }
 
 // 道すじの丸を押したら、その問いへ
@@ -1648,7 +1728,6 @@ function drawTalk(q) {
   let hint = "";
   if (ready) hint = "物語に紡げそうです。まだ話したければ、続けてどうぞ";
   $("#reply-hint-" + q).text(hint);
-  $(".restart[data-q='" + q + "']").toggle(talks[q].length > 0 || !!answers[q]);   // 対話があるときだけ
 }
 
 // 保存できる形にする（Firebase は undefined を受けつけない）
@@ -1658,23 +1737,19 @@ function talkToSave(q) {
   });
 }
 
-// 「はじめから話す」：その問いの対話だけを空にする（物語と気づきは残す）
+// 「一時保存する」：対話の途中でも、ここまでをしまっておく（いつもの「保存する」を押すのと同じ）
 $(".make-story").each(function () {
-  const q = $(this).attr("data-q");
-  $(this).after($("<button>").addClass("restart mic").attr("data-q", q).text("はじめから話す"));
+  $(this).after($("<button>").addClass("keep mic").text("一時保存する"));
 });
-$(".restart").on("click", function () {
-  if (waiting) return;
-  const q = $(this).attr("data-q");
-  if (!confirm("いまの対話を消して、はじめから話しますか？（物語と、しずくが受け取ったものは残ります）")) return;
-  talks[q] = [];
-  answers[q] = "";
-  drawTalk(q);
-  unsaved = true;
+$(".keep").on("click", function () {
+  $("#save").click();
 });
 
 // ===== 相談窓口 =====
 const hardWords = ["死にたい", "しにたい", "自殺したい", "命を絶ちたい", "消えてしまいたい", "消えたい", "生きていたくない", "自分を傷つけたい"];
+
+// 虐待・暴力の記憶が語られていたら、ACP草案はつくらない（ことのはトランプの実装メモ）
+const abuseWords = ["虐待", "暴力", "殴られ", "叩かれ", "蹴られ", "怒鳴られ", "DV", "性的な"];
 
 // つらい言葉が入っていたら、相談窓口を出す道具（どこにも送らない）
 function checkSupport(text) {
@@ -2135,6 +2210,11 @@ $(".make-story").on("click", function () {
     }).filter(Boolean).concat(cardParts).join("\n\n");
     if (!s.text1 && !s.text2 && !s.text3) {
       alert("先に「人生の物語」を、ひとつ紡いでください。");
+      return;
+    }
+    
+    if (abuseWords.some(function (w) { return source.includes(w); })) {
+      alert("語ってくださった中に、つらい記憶にふれるところがありました。そのようなときは、このノートでは草案をつくらず、ここで止めることにしています。話してくださって、ありがとうございます。");
       return;
     }
     if ($("#acp").text() != "" && !confirm("いまの草案は、新しいものに変わります。つくり直しますか？")) return;

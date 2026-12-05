@@ -892,3 +892,29 @@ textarea { line-height: 1.9; letter-spacing: 0.04em; padding: 12px 16px; }
 .deck-card:disabled { opacity: 0.6; cursor: default; }                      /* ③で話したエース */
 #q-label-c { display: block; margin-top: 24px; font-size: 1.2rem; }
 .deck-card.deck-red .deck-rank { color: #c0392b; }   /* ♥♦は赤 */
+
+/* ===== カードの席：その問いだけの、すっきりした画面 ===== */
+#card-talk { display: none; }
+.card-bar { display: flex; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid #e6dcc4; }
+.card-back { margin: 0; background: none; border: none; color: #1f5fa8; padding: 6px 4px; }
+#card-name { color: #4a5263; font-size: 0.95rem; }
+#q-label-c { text-align: center; font-size: 1.4rem; line-height: 1.6; margin: 24px 0; color: #1a2b4c; font-family: "BIZ UDPMincho", "Yu Mincho", serif; }
+.card-room { display: grid; grid-template-columns: 240px 1fr; gap: 24px; align-items: start; }
+.card-hints { border-right: 1px solid #e6dcc4; padding-right: 16px; }
+.card-hints-title { color: #4a5263; font-size: 0.9rem; margin: 0 0 8px; }
+.card-hints .small-btn { background: none; border: none; border-radius: 8px; padding: 6px 8px; font-size: 0.95rem; line-height: 1.6; }
+.card-hints .small-btn::before { content: "・"; color: #b8860b; }
+.card-hints .small-btn.on { background: #e3edf8; }
+.input-box { border: 1px solid #c9d6e6; border-radius: 16px; background: #fff; padding: 8px; margin-top: 8px; }
+.input-box textarea { border: none; box-shadow: none; min-height: 90px; margin: 0; }
+.input-box textarea:focus { outline: none; }
+.input-tools { display: flex; justify-content: flex-end; align-items: center; gap: 8px; border-top: 1px solid #eef2f7; padding-top: 8px; }
+.input-tools button { margin: 0; }
+.q-block .input-box .mic[data-target] { display: inline-block; margin: 0; }
+@media (max-width: 700px) {                      /* スマホ：縦に1列 */
+  .card-room { grid-template-columns: 1fr; }
+  .card-hints { border-right: none; border-bottom: 1px solid #e6dcc4; padding: 0 0 12px; }
+}
+body.card-open { max-width: 1000px; }           /* カードの席：左右2列にするため、広く使う */
+.input-tools button { white-space: nowrap; }     /* ボタンの文字を、途中で折らない */
+.deck-joker .deck-rank { color: #6b4c9a; }       /* ジョーカー：むらさき */

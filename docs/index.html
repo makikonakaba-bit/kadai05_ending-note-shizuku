@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>家族と分かち合うエンディングノート</title>  
+  <title>しずくと書くエンディングノート</title>  
   <!-- 文字の形：だれにでも読みやすいUDフォント（Googleフォント） -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=BIZ+UDPMincho:wght@400;700&display=swap">
   <link rel="stylesheet" href="css/style.css">
@@ -13,7 +13,7 @@
 <!-- いちばん上の看板 -->
 <header>
   <img src="img/shizuku.png" alt="しずく" class="logo">
-  <h1>家族と分かち合う<wbr>エンディングノート</h1>
+  <h1>しずくと書く<wbr>エンディングノート</h1>
   <!-- ログインする場所 -->
   <div id="login-area" class="no-print">
     <span id="user-name">ログインしてください</span>
@@ -27,6 +27,19 @@
     <button class="size-btn" data-size="26">とても大きい</button>
   </div>
 </header>
+
+<!-- GitHub Pages のデモだけに出す説明 -->
+<div class="demo-note" style="max-width:640px;margin:16px auto;padding:14px 18px;background:#fff;border:1px solid #d9c9a0;border-radius:12px;line-height:1.8">
+  <p style="margin:0 0 6px;font-weight:bold">このデモについて</p>
+  <p style="margin:0">API キーと AI への頼み方を GitHub に載せていないため、ログインとしずくの返事は動きません。</p>
+  <p style="margin:8px 0 0">前回（kadai04）から足したもの：</p>
+  <ul style="margin:4px 0 0;padding-left:1.4em">
+    <li>AI の聴き手「しずく」との対話（Claude API）</li>
+    <li>対話から「物語」と「大切なものの札」をつくる</li>
+    <li>問いのカード、声で入れる（Web Speech API）</li>
+    <li>物語を重ねて読み、ACP（人生会議）文書の草案をつくる</li>
+  </ul>
+</div>
 
 <!-- 合言葉で入る場所 -->
 <div id="room-area" class="no-print">
@@ -912,7 +925,7 @@
       // 表紙
       const cover = $("<div>").addClass("book-cover");
       cover.append($("<img>").attr({ src: "img/shizuku.png", alt: "" }).addClass("cover-icon"));
-      cover.append($("<p>").addClass("cover-title").text("家族と分かち合う エンディングノート"));
+      cover.append($("<p>").addClass("cover-title").text("しずくと書く エンディングノート"));
       cover.append($("<p>").addClass("cover-sub").text("わたしの言葉で、これからのことを"));
       cover.append($("<p>").addClass("cover-name").text(note.uname || ""));
       cover.append($("<p>").addClass("cover-date").text(note.datetime || ""));

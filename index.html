@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>家族と分かち合うエンディングノート</title>  
+  <title>しずくと書くエンディングノート</title>  
   <!-- 文字の形：だれにでも読みやすいUDフォント（Googleフォント） -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=BIZ+UDPMincho:wght@400;700&display=swap">
   <link rel="stylesheet" href="css/style.css">
@@ -13,7 +13,7 @@
 <!-- いちばん上の看板 -->
 <header>
   <img src="img/shizuku.png" alt="しずく" class="logo">
-  <h1>家族と分かち合う<wbr>エンディングノート</h1>
+  <h1>しずくと書く<wbr>エンディングノート</h1>
   <!-- ログインする場所 -->
   <div id="login-area" class="no-print">
     <span id="user-name">ログインしてください</span>
@@ -912,7 +912,7 @@
       // 表紙
       const cover = $("<div>").addClass("book-cover");
       cover.append($("<img>").attr({ src: "img/shizuku.png", alt: "" }).addClass("cover-icon"));
-      cover.append($("<p>").addClass("cover-title").text("家族と分かち合う エンディングノート"));
+      cover.append($("<p>").addClass("cover-title").text("しずくと書く エンディングノート"));
       cover.append($("<p>").addClass("cover-sub").text("わたしの言葉で、これからのことを"));
       cover.append($("<p>").addClass("cover-name").text(note.uname || ""));
       cover.append($("<p>").addClass("cover-date").text(note.datetime || ""));

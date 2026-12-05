@@ -7,3 +7,9 @@ cards.js
 firebase-acp.js
 public/
 .netlify/
+
+# GitHub Pages のデモ用（docs）：中身が空の「しるし」だけなので、載せてよい
+!docs/config.js
+!docs/nvc-lists.js
+!docs/journey-prompt.js
+!docs/constellation-prompt.js

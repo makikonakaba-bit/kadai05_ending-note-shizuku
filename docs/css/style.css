@@ -1,0 +1,920 @@
+  html {
+    font-size: 18px;                 /* ものさし（1rem）。ボタンでここを取りかえる */
+  }
+
+     #room-area, #places, #note-area, #show-area, #logout {
+    display: none;
+  }
+
+  label {
+    display: block;
+    margin-top: 12px;
+  }
+
+    input[type="text"], textarea {
+    width: 100%;
+    box-sizing: border-box;          /* 縁と内側のすきまも、幅100%の中におさめる */
+    border: 3px solid #d4a017;       /* からし色の太い縁 */
+    border-radius: 6px;
+    padding: 10px;
+    font-size: 1rem;
+    font-family: inherit;
+    background: #fff;
+    color: #1a2b4c;
+  }
+  textarea {
+    min-height: 100px;               /* 書く欄を、少し高くする */
+  }
+  input:focus, textarea:focus {
+    outline: none;
+    border-color: #1f5fa8;           /* 書いている欄は、青い縁に変わる */
+    background: #fff;                /* 白のまま。青い縁で、どこを書いているかわかる */
+  }
+  input:read-only {
+    border-color: #ccc;              /* 「書いた人」（書きかえられない欄）は、灰色の縁 */
+    background: #f4f4f4;
+  }
+
+   #output {
+    margin-bottom: 16px;     /* 高さは決めずに、中身の分だけのばす */
+  }
+   body {
+    background: #f3f6fa;             /* ごくうすい青みのグレー。白いカードが浮かんで見える */
+    color: #1a2b4c;                  /* 文字は、黒に近い紺色 */
+    font-family: "BIZ UDPGothic", "Meiryo", sans-serif;   /* UDフォント。読みこめないときはメイリオ */
+    font-size: 1rem;                 /* 文字を少し大きく */
+    line-height: 1.8;                /* 行と行のあいだを広く */
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+
+   h2 {
+    color: #1f5fa8;                  /* 見出しは青 */
+    font-size: 1.3rem;
+    border-bottom: 2px solid #1f5fa8;
+    padding-bottom: 4px;
+  }
+
+  button {
+    background: #1f5fa8;             /* 青いボタンに白い文字 */
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 24px;              /* 押しやすいように大きく */
+    font-size: 1rem;
+    font-family: inherit;
+    margin: 12px 8px 0 0;
+    cursor: pointer;
+  }
+  button:disabled {
+    background: #ccc;                /* 押せないボタン（部屋に入ったあと）は灰色 */
+    cursor: default;
+  }  h2 {
+    color: #1f5fa8;                  /* 見出しは青 */
+    font-size: 1.3rem;
+    border-bottom: 2px solid #1f5fa8;
+    padding-bottom: 4px;
+  }
+
+  #delete {
+    background: #fff;                /* 白地に */
+    color: #b3261e;                  /* 赤い文字と */
+    border: 2px solid #b3261e;       /* 赤い縁。「気をつけて押すボタン」だとわかるように */
+    margin-left: 24px;               /* 「保存する」から少しはなす */
+  }
+
+  button {
+    background: #1f5fa8;             /* 青いボタンに白い文字 */
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 24px;              /* 押しやすいように大きく */
+    font-size: 1rem;
+    font-family: inherit;
+    margin: 12px 8px 0 0;
+    cursor: pointer;
+  }
+  button:disabled {
+    background: #ccc;                /* 押せないボタン（部屋に入ったあと）は灰色 */
+    cursor: default;
+  }
+   
+    header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .logo {
+    width: 56px;
+    height: auto;
+    border-radius: 50%;              /* 丸く切りぬく */
+    mix-blend-mode: multiply;        /* 画像の白いところを、背景にとけこませる */
+  }
+
+  header h1 {
+    font-size: 1.6rem;
+    margin: 0;
+  }
+  
+    /* ===== 分野のボタン ===== */
+  .cat-buttons {
+    display: flex;
+    flex-wrap: wrap;               /* 入りきらないときは、次の行へ */
+    gap: 8px;
+    margin: 16px 0 8px;
+  }
+  .cat-btn {
+    background: #fff;
+    color: #1f5fa8;
+    border: 2px solid #1f5fa8;
+    margin: 0;
+  }
+  .cat-btn.active {                /* いま開いている分野のボタンは、色をこく */
+    background: #1f5fa8;
+    color: #fff;
+  }
+
+    /* ===== 物語の扉：人生の物語だけ、別格に ===== */
+  .story-door {
+    display: flex;                   /* アイコンと文字を横に並べる */
+    align-items: center;
+    gap: 16px;
+    width: 100%;                     /* 横いっぱい */
+    background: #fffaf0;             /* クリーム色の紙 */
+    color: #1a2b4c;
+    border: 2px solid #d4a017;       /* からし色の縁 */
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin: 16px 0 4px;
+    text-align: left;
+    font-family: "BIZ UDPMincho", serif;   /* 物語は明朝体 */
+  }
+  .story-door.active {               /* 開いているときも、青くせず、紙のまま少しこく */
+    background: #fff3cc;
+    color: #1a2b4c;
+    border-color: #b8860b;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  }
+  .door-icon {
+    width: 56px;
+    height: auto;
+    border-radius: 50%;              /* 丸く切りぬく */
+    mix-blend-mode: multiply;        /* 画像の白いところを、下のクリーム色にとけこませる（白を透けさせる） */
+  }
+  .door-title {
+    display: block;
+    font-size: 1.4rem;
+    font-weight: bold;
+    line-height: 1.5;
+    margin-bottom: 6px;              /* 2行のあいだを、ゆったり */
+  }
+  .door-sub {
+    display: block;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: #6b5a2a;
+  }
+  .cat-guide {                       /* 「物語のあとで、ノートに書きとめる」 */
+    color: #555;
+    font-size: 0.9rem;
+    margin: 16px 0 4px;
+  }
+
+  /* ===== 分野のかたまり ===== */
+  .cat {
+    display: none;                 /* 最初は全部かくす。押された分野だけ出す */
+  }
+
+  /* ===== 丸い札・ひとことの説明・注意 ===== */
+  .choices label {
+    display: inline-block;         /* 札を横に並べる */
+    margin: 4px 20px 4px 0;
+  }
+  .hint {
+    font-size: 0.85rem;
+    color: #555;
+    margin: 2px 0 4px;
+  }
+  .caution {
+    background: #fdecea;
+    color: #b3261e;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+  }
+
+  /* ===== 音声入力のボタン（動くのはステップ3から） ===== */
+  .mic {
+    background: #fff;
+    color: #1f5fa8;
+    border: 1px solid #1f5fa8;
+    font-size: 0.85rem;
+    padding: 4px 14px;
+    margin: 6px 0 0;
+  }
+  .mic.listening {                 /* 聞いているあいだは、からし色 */
+    background: #d4a017;
+    color: #fff;
+    border-color: #d4a017;
+  }
+  
+    /* ===== 読む場所 ===== */
+  #output h3 {
+    border-bottom: 2px solid #d4a017;   /* 分野の見出しに、からし色の下線 */
+    padding-bottom: 4px;
+    margin-top: 24px;
+  }
+  #output h4 {
+    margin: 12px 0 2px;
+    font-size: 0.9rem;
+    color: #555;                         /* 項目の名前は、少しうすく */
+  }
+  #output p {
+    margin: 0 0 8px;
+    white-space: pre-wrap;               /* 書いたときの改行を、そのまま出す */
+  }
+
+  /* ===== 字の大きさボタン ===== */
+  .size-area {
+    margin-bottom: 12px;
+  }
+  .size-btn {
+    background: #fff;
+    color: #1f5fa8;
+    border: 2px solid #1f5fa8;
+    padding: 6px 16px;
+    margin: 4px 4px 0 0;
+  }
+  .size-btn.active {               /* いま選んでいる大きさは、色をこく */
+    background: #1f5fa8;
+    color: #fff;
+  }
+
+  /* ===== 考えるヒント（押すとひらく箱） ===== */
+  .think {
+    margin: 8px 0 12px;
+    border: 2px solid #1f5fa8;       /* 青い縁で囲んで、ボタンのように見せる */
+    border-radius: 8px;
+    background: #eef4fb;             /* うすい青 */
+  }
+  .think summary {
+    cursor: pointer;                 /* 指の形になって、押せるとわかる */
+    padding: 10px 14px;
+    font-weight: bold;
+    color: #1f5fa8;
+    list-style: none;                /* 小さい ▼ を消す */
+  }
+  .think summary::-webkit-details-marker {
+    display: none;                   /* Chrome の小さい ▼ も消す */
+  }
+  .think summary::before {
+    content: "＋ ";                  /* とじているときは「＋」 */
+  }
+  .think[open] summary::before {
+    content: "－ ";                  /* ひらいているときは「－」 */
+  }
+  .think ul {
+    margin: 0;
+    padding: 8px 16px 12px 36px;
+    background: #fff;                /* 問いは白い紙の上に */
+    border-radius: 0 0 8px 8px;
+  }
+  .think li {
+    margin: 6px 0;
+  }
+
+    #saved-msg {
+    color: #1a7f37;                  /* 安心の緑 */
+    font-weight: bold;
+    margin: 8px 0 0;
+  }
+  
+/* ===== しずくのところ（kadai05) ===== */
+.shizuku-q {
+color: #1f5fa8; /* しずくの問いは青 */
+}
+#story-result {
+  display: none;    /* しずくが答えるまで、かくしておく */
+}
+.value{
+  display: inline-block;  
+  background: #fffbe6;
+  border: 2px solid #d4a017;  /* からし色の縁 */
+  border-radius: 999px;
+  padding: 0 12px;
+  margin: 4px 6px 4px 0;
+}
+.reading-note {
+  color: #1f5fa8;  /* 読むときの見出しは青 */
+}
+
+.q-block {                           /* 問いひとつずつのかたまり */
+  padding-bottom: 12px;
+  margin-bottom: 8px;
+}
+.cards label {                       /* ③のカード：押しやすい大きな札にする */
+  display: block;
+  background: #fffbe6;
+  border: 2px solid #d4a017;
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin: 8px 0;
+  cursor: pointer;
+}
+.talk-me, .talk-shizuku {
+  white-space: pre-wrap;             /* 吹き出しの中の改行を、そのまま出す */
+}
+.story-box {                         /* 問いごとの物語：できるまで、かくしておく */
+  display: none;
+  margin-top: 16px;
+}
+.story-box h4 {
+  color: #1f5fa8;
+  margin: 0 0 4px;
+}
+
+.story-box textarea {                /* しずくが紡いだ物語の欄 */
+  field-sizing: content;             /* 中身の長さに合わせて、欄が自動でのびる */
+  min-height: 8em;                   /* 短いときも、これくらいの高さはとっておく */
+  font-size: 1.1rem;                 /* 字を少し大きく */
+  line-height: 2;                    /* 行と行のあいだを広く */
+  padding: 16px;                     /* 縁と字のあいだも、ゆったり */
+}
+
+
+/* ===== 道すじ（①→②→③→📒） ===== */
+.steps {
+  display: flex;                     /* 丸を横に並べる */
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 20px;
+}
+.step {
+  flex: 1;                           /* 4つを同じ幅に */
+  position: relative;
+  text-align: center;
+  font-size: 0.85rem;
+  color: #4a5263;
+  cursor: pointer;
+}
+.step .dot {
+  position: relative;
+  z-index: 1;                        /* 線より前に出す */
+  display: block;
+  width: 2.4em;
+  height: 2.4em;
+  line-height: 2.2em;
+  margin: 0 auto 4px;
+  border: 2px solid #d4a017;
+  border-radius: 50%;
+  background: #fff;
+  color: #6b5a2a;
+  font-weight: bold;
+}
+.step:not(:last-child)::after {      /* 丸と丸をつなぐ点線 */
+  content: "";
+  position: absolute;
+  top: 1.2em;
+  left: 50%;
+  width: 100%;
+  border-top: 2px dashed #d4a017;
+}
+.step.done .dot {                    /* 物語ができた問い */
+  background: #fffbe6;
+}
+.step.now .dot {                     /* いまの問い */
+  background: #d4a017;
+  color: #fff;
+}
+.step.now {
+  color: #1a2b4c;
+  font-weight: bold;
+}
+.next-step {                         /* 「次の問いへ →」：物語ができたら出す */
+  display: none;
+  margin-top: 20px;
+  background: #d4a017;
+}
+.note-door {                         /* 📒 ノートへの入り口のことば */
+  font-family: "BIZ UDPMincho", serif;
+  font-size: 1.1rem;
+  line-height: 2;
+  margin: 8px 0 12px;
+}
+#reply-area {
+  display: none;                     /* しずくが問いかけるまで、かくしておく */
+}
+.talk-shizuku {                      /* しずくの吹き出し：青 */
+  background: #eef4fb;
+  border-left: 4px solid #1f5fa8;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin: 8px 0;
+}
+.talk-me {                           /* わたしの吹き出し：からし色 */
+  background: #fffbe6;
+  border-right: 4px solid #d4a017;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin: 8px 0 8px 40px;            /* 左をあけて、しずくと見分けやすく */
+}
+
+/* ===== 場所をえらぶ帯 ===== */
+#places {
+  border-bottom: 2px solid #d8cfb8;
+  margin: 16px 0;
+}
+.place-btn {                         /* 枠も色もつけず、文字だけ */
+  background: none;
+  color: #5b5a52;
+  border-radius: 0;
+  border-bottom: 4px solid transparent;
+  padding: 8px 16px;
+  margin: 0;
+}
+.place-btn.active {                  /* いまの場所は、紺の太字と下線 */
+  color: #1f5fa8;
+  border-bottom-color: #1f5fa8;
+  font-weight: bold;
+}
+
+/* ===== 白いカード ===== */
+#room-area, #note-area, #show-area {
+  background: #fff;
+  border-radius: 14px;
+  padding: 20px 24px 28px;
+  box-shadow: 0 2px 10px rgba(80, 60, 20, 0.08);
+}
+
+/* ===== ボタンの強い・弱い：ひかえめなボタンは、白地に細い枠 ===== */
+#logout, .make-story, #note-area[data-place="story"] #save {
+  background: #fff;
+  color: #1f5fa8;
+  border: 1px solid #1f5fa8;
+}
+.make-story:disabled {               /* 待っているあいだは灰色 */
+  color: #777;
+  border-color: #ccc;
+}
+#logout {
+  padding: 4px 14px;
+  font-size: 0.85rem;
+  margin: 0;
+}
+.next-step {
+  background: #1f5fa8;               /* 次へ進むボタンは、しっかり濃く */
+}
+.step.now .dot, .mic.listening {
+  color: #1a2b4c;                    /* からし色の上の字は、紺のほうが読みやすい */
+}
+.story-door {                        /* 題字：枠を細く */
+  width: auto;
+  border-width: 1px;
+  margin-top: 0;
+}
+.cards label, .think {
+  border-width: 1px;                 /* 太い枠は、書く欄だけに残す */
+}
+
+/* ===== 物語は明朝体 ===== */
+.story-box textarea, #output .story-text {
+  font-family: "BIZ UDPMincho", serif;
+}
+#output .story-text {
+  font-size: 1.1rem;
+  line-height: 2;
+}
+
+  @media print {
+    body {
+      background: #fff;
+    }
+    #show-area {                     /* 紙では、カードの飾りをはずす */
+      padding: 0;
+      box-shadow: none;
+    }
+    .no-print {
+      display: none !important;
+    }
+    #output {
+      height: auto;
+      overflow: visible;
+    }
+  
+  }
+
+  /* ===== ひと呼吸の画面 ===== */
+#breath {
+  display: none;
+  position: fixed;                 /* 画面に貼りつける */
+  inset: 0;                        /* 上下左右、すきまなし */
+  z-index: 100;                    /* いちばん手前 */
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  background: #f6f1e4;
+  text-align: center;
+  font-family: "BIZ UDPMincho", serif;
+  font-size: 1.4rem;
+}
+.breath-circle {
+  width: 10rem;
+  height: 10rem;
+  border: 2px solid #1f5fa8;
+  border-radius: 50%;              /* 丸くする */
+  animation: breath 10s ease-in-out infinite;
+}
+@keyframes breath {
+  0%, 100% { transform: scale(0.6); }   /* 吐ききったとき */
+  40%      { transform: scale(1.2); }   /* 4秒で吸い、6秒で吐く */
+}
+@media (prefers-reduced-motion: reduce) {
+  .breath-circle { animation: none; }   /* 動きが苦手な人には、止めておく */
+}
+
+/* ===== ACP文書の草案 ===== */
+#acp-tools { display: none; }
+#acp h3 { border-bottom: 2px solid #d4a017; margin: 24px 0 8px; }
+#acp h4 { margin: 0; }
+#acp p { margin: 4px 0; white-space: pre-wrap; }
+.mark-me, .mark-ai {                 /* だれの言葉かを見分ける印 */
+  font-size: 0.75rem;
+  border: 1px solid;
+  border-radius: 4px;
+  padding: 1px 8px;
+  margin-left: 10px;
+}
+.mark-me { color: #1a6b34; }
+.mark-ai { color: #5b3a94; }
+.acp-caution { background: #fffaf0; border: 1px solid #d4a017; padding: 8px 12px; font-size: 0.9rem; }
+.acp-box { border-left: 4px solid #d8cfb8; padding: 4px 12px; margin: 8px 0; break-inside: avoid; }
+.acp-basis, .acp-meta { font-size: 0.85rem; color: #555; }
+.acp-edit { border-bottom: 1px dashed #5b3a94; }   /* 点線のところは、書きなおせる */
+.acp-blank { min-height: 4.5em; border: 1px solid #999; }
+.acp-quote { font-family: "BIZ UDPMincho", serif; font-size: 1.1rem; }
+.acp-sign { border-bottom: 1px solid #1a2b4c; padding-top: 1.6em; }
+#acp table { width: 100%; border-collapse: collapse; }
+#acp th, #acp td { border: 1px solid #999; padding: 6px 10px; text-align: left; vertical-align: top; white-space: pre-wrap; }
+#acp th { width: 30%; }
+#acp tr { break-inside: avoid; }
+@media print {
+  #acp-area { display: none; }                          /* ふつうの印刷では、草案を出さない */
+  body.print-acp #acp-area { display: block; }
+  body.print-acp header, body.print-acp #output, body.print-acp #show-area > h2 { display: none; }
+  html:has(body.print-acp) { font-size: 14px !important; }
+  body.print-acp { max-width: none; padding: 0; line-height: 1.6; }
+  #acp h3, #acp h4 { break-after: avoid; }
+  .acp-edit { border-bottom: none; }
+}
+
+
+/* ===== 読むだけの物語 ===== */
+.story-box textarea:read-only {
+  border: 1px solid #d8cfb8;
+  background: #fffaf0;
+}
+
+/* ===== 札を確かめるボタン ===== */
+.value-row { margin: 6px 0; }
+.value-row.no .value {               /* 「違う」の札は、うすくして線を引く */
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
+
+/* ===== 相談窓口 ===== */
+#support {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 200;                    /* 呼吸の画面より手前 */
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(26, 43, 76, 0.5);   /* うしろを、うす暗く */
+}
+.support-box {
+  background: #fff;
+  border-radius: 14px;
+  padding: 20px 24px;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow: auto;                  /* 字が大きいときは、箱の中でスクロール */
+}
+
+/* ===== タブの説明と、③の切りかえ ===== */
+.place-btn small {
+  display: block;                  /* 説明を、次の行に出す */
+  font-size: 0.75rem;
+  font-weight: normal;
+}
+.book-btn {
+  background: #fff;
+  color: #1f5fa8;
+  border: 1px solid #1f5fa8;
+}
+.book-btn.active {
+  background: #1f5fa8;
+  color: #fff;
+}
+
+/* ===== 見た目をすっきり（2026-12-04） ===== */
+/* 1. 上をまとめる */
+header { flex-wrap: wrap; gap: 4px 12px; margin-bottom: 8px; }
+header h1 { font-size: 1.2rem; flex: 1 1 10em; word-break: keep-all; }   /* 言葉の途中で折り返さない */
+.logo { width: 44px; }
+#login-area { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; overflow-wrap: anywhere; }
+#login-area button { margin: 0; }
+.size-area { width: 100%; margin: 0; text-align: right; font-size: 0.8rem; }
+.size-btn { border: none; background: none; padding: 4px 8px; margin: 0; font-size: 0.8rem; }
+.size-btn.active { background: #e3edf8; color: #1a2b4c; font-weight: bold; }
+
+/* 2. 濃いボタンは、いちばん押してほしいものだけ */
+#copy-values, #save, .made .send {
+  background: #fff;
+  color: #1f5fa8;
+  border: 1px solid #1f5fa8;
+}
+.cat-btn, #delete { border-width: 1px; }
+.cat-btn.active, .book-btn.active { background: #e3edf8; color: #1a2b4c; font-weight: bold; }
+button:disabled { background: #ccc !important; color: #555 !important; border-color: #ccc !important; }
+
+/* 3. 書く欄の枠を、細くやわらかく */
+input[type="text"], textarea { border: 1px solid #948b74; }
+input[type="text"]:focus, textarea:focus {
+  border-color: #1f5fa8;
+  box-shadow: 0 0 0 2px #1f5fa8;   /* 書いているときだけ、色をつける */
+}
+
+/* 4. 項目名・ヒント・マイクを同じ行に */
+.field-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 16px 0 6px; }
+.field-row label { margin: 0; }
+.field-row .mic { margin: 0 0 0 auto; }
+.field-row .think { order: 1; }
+.field-row .mic { order: 2; }
+.field-row .think[open] { order: 3; flex-basis: 100%; }   /* 開いたら、次の行いっぱいに */
+.think { margin: 0; border: none; background: none; }
+.think summary { padding: 6px; font-size: 0.85rem; font-weight: normal; }
+.think summary::before, .think[open] summary::before { content: ""; }
+.think ul { background: #eef4fb; border-radius: 8px; }
+
+/* 5. 札 */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #b8860b;
+  border-radius: 999px;
+  background: #fff;
+  margin: 4px 6px 4px 0;
+}
+.chip button, .chip-plus { margin: 0; background: none; color: #1a2b4c; padding: 8px 14px; border-radius: 999px; }
+.chip .chip-main { padding-right: 4px; text-align: left; }
+.chip.ok { background: #fff0b8; font-weight: bold; }
+.chip.ok .chip-main { font-weight: bold; }
+.chip.no { border-style: dashed; }
+.chip.no .chip-main { color: #666; text-decoration: line-through; }
+.chip-plus { border: 1px dashed #1f5fa8; color: #1f5fa8; }
+
+/* ===== 絵と、小さな動き ===== */
+#saved-msg {                         /* 保存のお知らせ：画面の下に出る */
+  display: none;
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 50;
+  margin: 0;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: #1a2b4c;
+  color: #fff;
+  white-space: nowrap;
+}
+.drop { display: inline-block; }
+
+@keyframes yureru {                  /* 💧が、ゆっくりゆれる */
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-4px); }
+}
+@keyframes tenmetsu {                /* マイクが、ゆっくり点滅する */
+  0%, 100% { box-shadow: 0 0 0 0 rgba(212, 160, 23, 0.7); }
+  50%      { box-shadow: 0 0 0 7px rgba(212, 160, 23, 0.2); }
+}
+@keyframes fuwa {                    /* ふわっと出る */
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {   /* 動きが苦手な人には、動かさない */
+  .listening-now .drop { animation: yureru 1.6s ease-in-out infinite; }
+  .mic.listening { animation: tenmetsu 2s ease-in-out infinite; }
+  .cat, #show-area, #book-note, #acp-area, .story-box { animation: fuwa 0.6s ease-out; }
+}
+
+.step.now .dot {                     /* いまの問い：絵が見えるように、薄い色と太い枠 */
+  background: #fff0b8;
+  box-shadow: 0 0 0 2px #d4a017;
+}
+
+/* ===== 紙の余白（印刷・PDF） ===== */
+@page {
+  size: A4;
+  margin: 0;                         /* 余白は、下の #show-area でつける */
+}
+@media print {
+  body, body.print-acp { max-width: none; margin: 0; padding: 0; }
+  #show-area {                       /* ブラウザの設定が「余白なし」でも、どのページにも余白をつける */
+    padding: 16mm 18mm !important;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    border-radius: 0;
+  }
+  body:not(.print-acp) header { padding: 16mm 18mm 0; margin: 0; }
+  #acp h2, #acp h3 { break-after: avoid; }   /* 見出しだけが、ページの終わりに残らないように */
+  .acp-sign, .acp-blank { break-inside: avoid; }
+  body.print-acp #book-note { display: none !important; }   /* 草案のPDFには、草案だけを出す */
+  body.print-acp #acp-area { display: block !important; }
+}
+
+/* ===== 小さな問い ===== */
+.small-btn {
+  display: block;
+  margin: 6px 0;
+  padding: 8px 14px;
+  background: #fff;
+  color: #1a2b4c;
+  border: 1px solid #b7c9de;
+  text-align: left;
+}
+.small-btn.on { background: #e3edf8; border-color: #1f5fa8; font-weight: bold; }
+
+/* ===== しずくとのやりとり（吹き出し） ===== */
+.talk { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+.talk:empty { margin: 0; }
+.talk p { max-width: 82%; margin: 0; padding: 10px 16px; border: none; white-space: pre-wrap; overflow-wrap: anywhere; }
+.talk .talk-me { align-self: flex-end; background: #fff0b8; border-radius: 16px 16px 4px 16px; }
+.talk .talk-shizuku { position: relative; align-self: flex-start; margin-left: 36px; background: #eef4fb; border-radius: 16px 16px 16px 4px; }
+.talk-drop { position: absolute; left: -34px; top: 8px; }
+.talk-small { display: block; font-size: 0.8rem; color: #555; }   /* えらんだ小さな問い */
+.reply-hint:empty { display: none; }
+.q-block .mic[data-target] { display: block; margin: 8px 0 6px auto; }   /* 書く欄の右上 */
+.talk-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.make-story { display: none; }
+
+/* ===== 書体：道具はゴシック、問いと物語は明朝（手紙や本のように） ===== */
+.q-block > label, .q-block > .field-row > label,   /* 大きな問い */
+.story-box textarea,                               /* しずくが紡いだ物語 */
+#output {                                          /* 読む・渡すの一冊 */
+  font-family: "BIZ UDPMincho", "Yu Mincho", serif;
+  letter-spacing: 0.04em;            /* 字と字のあいだを、少しだけあける */
+  line-height: 2;                    /* 行と行のあいだを、ゆったり */
+}
+.q-block > label, .q-block > .field-row > label { font-size: 1.1rem; }
+#output button { font-family: "BIZ UDPGothic", "Meiryo", sans-serif; letter-spacing: normal; line-height: 1.5; }
+
+/* 小さい字も、0.85rem より小さくしない。説明の色は、こくする */
+.size-area, .size-btn, .talk-small, .mark-me, .mark-ai { font-size: 0.85rem; }
+.hint, .talk-small, .acp-basis, .acp-meta { color: #3d4450; }
+.hint { font-size: 0.95rem; }
+
+/* 太字は、見出しを目立たせるために、ひかえめに */
+.chip.ok, .chip.ok .chip-main, .small-btn.on { font-weight: normal; }
+#breath button { font-family: "BIZ UDPGothic", "Meiryo", sans-serif; }   /* ボタンはゴシック */
+
+/* ===== シニアにやさしく（2026-12-04） ===== */
+/* 押すところは、高さ44px以上 */
+button, .size-btn, #logout, .mic, .think summary { min-height: 44px; }
+
+/* ボタンは丸く横長に、字の間を少しあける */
+button { border-radius: 999px; letter-spacing: 0.05em; padding-left: 22px; padding-right: 22px; }
+.place-btn { border-radius: 0; }                       /* タブは下線のまま */
+.insight-buttons button, .chip button { padding-left: 14px; padding-right: 14px; }
+
+/* いちばん上は白い帯に、からし色の線を1本 */
+header {
+  background: #fff;
+  border-bottom: 3px solid #d4a017;
+  border-radius: 16px;
+  padding: 12px 18px;
+  margin-bottom: 12px;
+}
+
+/* 道しるべ：数字は明朝体、まだの段も読める濃さ */
+.step .dot { font-family: "BIZ UDPMincho", "Yu Mincho", serif; font-weight: normal; }
+.step { color: #4a5263; }
+.step.now .dot { background: #fff0b8; color: #1a2b4c; }
+
+/* 「小さな問い」「ヒント」は、開けるボタンに見せる */
+.think summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 16px;
+  border: 1px solid #1f5fa8;
+  border-radius: 999px;
+  background: #fff;
+  color: #1f5fa8;
+  cursor: pointer;
+}
+.think summary::after { content: "▼"; font-size: 0.7em; }        /* 押すと開く印 */
+.think[open] summary::after { content: "▲"; }                    /* 開いているときは、閉じる印 */
+.think[open] summary { background: #eef4fb; }
+
+/* 書く欄：白、角を丸く、案内はうすく（クリーム色は物語だけ） */
+input[type="text"], textarea { background: #fff; border-radius: 12px; }
+textarea::placeholder, input::placeholder { color: #6b6b6b; }
+.story-box textarea:read-only { background: #fffaf0; }
+
+/* ===== 気づきのカード ===== */
+.insight { border-left: 4px solid #d4a017; background: #fffaf0; border-radius: 0 8px 8px 0; padding: 10px 16px; margin: 10px 0; break-inside: avoid; }
+.insight p { margin: 4px 0; white-space: pre-wrap; font-family: "BIZ UDPMincho", "Yu Mincho", serif; line-height: 1.9; }
+.insight .insight-title { font-weight: bold; }
+.insight .insight-quote { color: #3d4450; }
+.insight.ok { background: #fff0b8; }
+.insight.no p { color: #666; text-decoration: line-through; }
+.insight.no p:not(.insight-title) { display: none; }
+.insight-buttons { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.insight input, .insight textarea { width: 100%; box-sizing: border-box; }
+
+/* 書く欄：行と行、字と字のあいだを広く（読みやすく） */
+textarea { line-height: 1.9; letter-spacing: 0.04em; padding: 12px 16px; }
+
+
+/* ===== 読む・渡す：本の形（表紙・目次・章） ===== */
+.book-cover { text-align: center; padding: 32px 0 24px; font-family: "BIZ UDPMincho", "Yu Mincho", serif; }
+.cover-icon { width: 96px; height: 96px; border-radius: 50%; }
+.cover-title { font-size: 1.6rem; letter-spacing: 0.2em; color: #1a2b4c; margin: 16px 0 4px; }
+.cover-sub { color: #4a5263; letter-spacing: 0.1em; }
+.cover-name { font-size: 1.2rem; letter-spacing: 0.3em; margin-top: 24px; }
+.cover-date { color: #4a5263; }
+.book-toc { border-top: 3px solid #d4a017; padding: 8px 0 16px; margin-bottom: 24px; }
+.book-toc .toc-title { border: none; margin-top: 12px; }
+.toc-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px dashed #d8cfb8; }
+.toc-name { font-weight: bold; }
+.toc-dots { flex: 1; }
+.toc-count { color: #4a5263; font-size: 0.9rem; min-width: 4em; text-align: right; }
+.toc-row .mic { margin: 0; }
+#output h3.chapter-title.empty { color: #4a5263; }
+.empty-note { margin: 0 0 16px; }
+@media print {
+  .book-cover { break-after: page; padding-top: 30vh; }
+  .book-toc { break-after: page; }
+  #output h3.chapter-title { break-before: page; }
+  #book-note > h2, #book-note > .hint { display: none; }
+}
+
+
+/* ===== 書く：分野のボタンに、いくつ書いたかを出す ===== */
+.cat-count { display: block; font-size: 0.75rem; color: #4a5263; letter-spacing: 0; }
+.cat-btn.cat-done .cat-count::before { content: "✓ "; color: #b8860b; }
+
+.cat-btn { border-radius: 16px; line-height: 1.4; padding-top: 6px; padding-bottom: 6px; }
+
+/* ===== 問いのカード（ことのはトランプ） ===== */
+.deck-suit { margin: 20px 0 8px; font-size: 1.1rem; color: #1a2b4c; }
+.deck-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; }   /* 幅に合わせて、入るだけ並べる */
+.deck-card {
+  min-height: 96px; margin: 0; padding: 6px 2px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  background: #fff; color: #1a2b4c; border: 1px solid #d8cfb8; border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+.deck-rank { font-size: 1.3rem; font-weight: bold; }
+.deck-stage { font-size: 0.7rem; color: #4a5263; line-height: 1.2; word-break: keep-all; }
+.deck-card.deck-done {                 /* 物語ができたカード：mystory のような、やわらかい色 */
+  background: linear-gradient(135deg, #fde68a, #a5d8f3, #f9b4c4);
+  border-color: #d4a017;
+}
+.deck-card.deck-now { outline: 3px solid #d4a017; outline-offset: 2px; }   /* いま話しているカード */
+.deck-card:disabled { opacity: 0.6; cursor: default; }                      /* ③で話したエース */
+#q-label-c { display: block; margin-top: 24px; font-size: 1.2rem; }
+.deck-card.deck-red .deck-rank { color: #c0392b; }   /* ♥♦は赤 */
+
+/* ===== カードの席：その問いだけの、すっきりした画面 ===== */
+#card-talk { display: none; }
+.card-bar { display: flex; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid #e6dcc4; }
+.card-back { margin: 0; background: none; border: none; color: #1f5fa8; padding: 6px 4px; }
+#card-name { color: #4a5263; font-size: 0.95rem; }
+#q-label-c { text-align: center; font-size: 1.4rem; line-height: 1.6; margin: 24px 0; color: #1a2b4c; font-family: "BIZ UDPMincho", "Yu Mincho", serif; }
+.card-room { display: grid; grid-template-columns: 240px 1fr; gap: 24px; align-items: start; }
+.card-hints { border-right: 1px solid #e6dcc4; padding-right: 16px; }
+.card-hints-title { color: #4a5263; font-size: 0.9rem; margin: 0 0 8px; }
+.card-hints .small-btn { background: none; border: none; border-radius: 8px; padding: 6px 8px; font-size: 0.95rem; line-height: 1.6; }
+.card-hints .small-btn::before { content: "・"; color: #b8860b; }
+.card-hints .small-btn.on { background: #e3edf8; }
+.input-box { border: 1px solid #c9d6e6; border-radius: 16px; background: #fff; padding: 8px; margin-top: 8px; }
+.input-box textarea { border: none; box-shadow: none; min-height: 90px; margin: 0; }
+.input-box textarea:focus { outline: none; }
+.input-tools { display: flex; justify-content: flex-end; align-items: center; gap: 8px; border-top: 1px solid #eef2f7; padding-top: 8px; }
+.input-tools button { margin: 0; }
+.q-block .input-box .mic[data-target] { display: inline-block; margin: 0; }
+@media (max-width: 700px) {                      /* スマホ：縦に1列 */
+  .card-room { grid-template-columns: 1fr; }
+  .card-hints { border-right: none; border-bottom: 1px solid #e6dcc4; padding: 0 0 12px; }
+}
+body.card-open { max-width: 1000px; }           /* カードの席：左右2列にするため、広く使う */
+.input-tools button { white-space: nowrap; }     /* ボタンの文字を、途中で折らない */
+.deck-joker .deck-rank { color: #6b4c9a; }       /* ジョーカー：むらさき */
